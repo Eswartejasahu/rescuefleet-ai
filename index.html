@@ -181,6 +181,65 @@
     .baGrid,.objGrid{font-size:11.5px}
     .baGrid>div,.objGrid>div{padding:6px 4px}
   }
+  /* location entry + navigation + inspection points */
+  .locnav{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.4fr);gap:14px;margin-top:14px;align-items:start}
+  .locnav>*{min-width:0}
+  .field{margin-bottom:11px}
+  .field label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:4px;font-weight:600}
+  .field input,.field select{width:100%;background:#081120;color:var(--ink);border:1px solid var(--line2);
+    border-radius:10px;padding:10px 11px;font-size:14.5px;min-height:44px;font-family:inherit}
+  .field input:focus,.field select:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:var(--cyan)}
+  .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .frow[hidden]{display:none}
+  .frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .seg{display:flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;margin-bottom:11px}
+  .seg button{flex:1;background:var(--panel2);color:var(--mut);border:0;padding:10px 8px;font-size:13.5px;font-weight:650;min-height:44px}
+  .seg button[aria-pressed="true"]{background:#12314a;color:#a5f3fc}
+  .coordReadout{font-family:var(--mono);font-size:12px;color:var(--cyan);background:#081120;border:1px dashed var(--line2);
+    border-radius:9px;padding:8px 10px;margin-bottom:11px;overflow-wrap:anywhere}
+  .formError{display:none;border:1px solid #7f2d2d;background:rgba(255,92,92,.10);color:#fecaca;
+    border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:11px}
+  .formError.show{display:block}
+  .navHead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .navHead select{background:#081120;color:var(--ink);border:1px solid var(--line2);border-radius:10px;
+    padding:9px 10px;font-size:14px;min-height:44px;max-width:100%}
+  .navSummary{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .navSummary .chip{font-size:12px;padding:6px 11px}
+  .nowBanner{display:flex;gap:13px;align-items:center;background:linear-gradient(180deg,#12314a,#0c2136);
+    border:1px solid #155e75;border-radius:13px;padding:12px 14px;margin-bottom:10px}
+  .nowArrow{flex:none;width:52px;height:52px;border-radius:50%;background:var(--cyan);color:#04202b;
+    display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;line-height:1}
+  .nowBanner .nowTitle{font-size:17px;font-weight:750;line-height:1.25}
+  .nowBanner .nowMeta{font-family:var(--mono);font-size:12px;color:#a5f3fc;margin-top:2px;overflow-wrap:anywhere}
+  .navProgress{height:12px;background:#0a1424;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+  .navProgress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#155e75,var(--cyan),var(--green));transition:width .25s linear}
+  .navProgressLab{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:11.5px;color:var(--mut);margin:5px 0 12px;flex-wrap:wrap}
+  ol.navSteps{list-style:none;margin:0;padding:0;display:grid;gap:7px;max-height:460px;overflow-y:auto;padding-right:2px}
+  ol.navSteps li{display:grid;grid-template-columns:40px 1fr;gap:11px;align-items:start;border:1px solid var(--line);
+    border-radius:11px;padding:9px 11px;background:var(--panel2)}
+  ol.navSteps li.active{border-color:var(--cyan);background:#0e2438;box-shadow:0 0 0 1px var(--cyan)}
+  ol.navSteps li.done{opacity:.55}
+  .stepIcon{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:#081120;
+    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--cyan)}
+  li.active .stepIcon{background:var(--cyan);color:#04202b}
+  .stepTitle{font-weight:650;font-size:14px}
+  .stepMeta{font-family:var(--mono);font-size:11.5px;color:var(--mut);margin-top:2px;overflow-wrap:anywhere}
+  .inspGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(262px,100%),1fr));gap:10px;margin-top:10px}
+  .inspCard{text-align:left;width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+    background:var(--panel2);color:var(--ink);font-size:13px}
+  .inspCard:hover{border-color:var(--cyan)}
+  .inspCard.sel{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+  .inspCard .ihead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .inspCard .iname{font-weight:700;font-size:14px;line-height:1.3}
+  .inspCard .imeta{color:var(--mut);font-size:12.5px;margin-top:5px;line-height:1.55;overflow-wrap:anywhere}
+  .inspCard .imeta b{color:var(--ink);font-family:var(--mono);font-weight:600}
+  .status{flex:none;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    border-radius:999px;padding:4px 9px;border:1px solid var(--line2);color:var(--mut)}
+  .status.enroute{color:#a5f3fc;border-color:#155e75;background:rgba(45,212,238,.12)}
+  .status.scanning{color:#fde68a;border-color:#7c4a03;background:rgba(255,178,36,.13)}
+  .status.done{color:#a7f3d0;border-color:#065f46;background:rgba(61,220,151,.13)}
+  @media (max-width:1080px){.locnav{grid-template-columns:1fr}}
+  @media (max-width:720px){.frow3{grid-template-columns:1fr 1fr}.nowBanner .nowTitle{font-size:15.5px}}
   footer{color:var(--dim);font-size:12.5px;margin-top:18px;text-align:center;font-family:var(--mono)}
   @media (max-width:1080px){
     .strip{grid-template-columns:repeat(3,1fr)}
@@ -223,9 +282,9 @@
   </section>
 
   <div class="grid">
-    <section class="panel">
+    <section class="panel" id="mapPanel">
       <h2>Live operations map — flood sector, 6.4 × 4.2 km</h2>
-      <p class="hint">Routes are real A* paths around no-fly zones. Press play to watch the mission, or use the judge controls to break the plan — it replans live. In Inspect mode, click a task marker to cycle its priority (P1→P5) and replan.</p>
+      <p class="hint">Routes are real A* paths around no-fly zones. Press play to watch the mission, enter a location below to add an inspection point and watch its route form, or use the judge controls to break the plan — it replans live. In Inspect mode, click a task marker to cycle its priority (P1→P5) and replan.</p>
       <div class="mapbox">
         <canvas id="map" aria-label="Drone rescue operations map"></canvas>
         <div class="maphud">
@@ -240,6 +299,7 @@
         <span><i class="sw" style="background:#ffb224;border-radius:50%"></i>Rescue task (number = people)</span>
         <span><i class="sw" style="background:#3ddc97"></i>Base / launch</span>
         <span>Coloured line = drone route</span>
+        <span>Bright line + arrow = drone in navigation view</span>
       </div>
       <div class="playbar">
         <button class="btn primary" id="playBtn" type="button">▶ Play mission</button>
@@ -319,6 +379,100 @@
       </div>
     </aside>
   </div>
+
+  <div class="locnav">
+    <section class="panel" id="locationPanel" aria-label="Add a location or inspection point">
+      <h2>Add location / inspection point</h2>
+      <p class="hint">Enter a place, or pick a Vizag preset. It drops onto the map, the planner reassigns the fleet, and the navigation view switches to the drone sent there.</p>
+      <form id="locForm" novalidate>
+        <div class="field">
+          <label for="presetSelect">Vizag preset location</label>
+          <select id="presetSelect"></select>
+        </div>
+        <div class="field">
+          <label for="locName">Location name</label>
+          <input id="locName" type="text" maxlength="60" placeholder="e.g. RK Beach inspection point" autocomplete="off" />
+        </div>
+        <div class="seg" role="group" aria-label="Coordinate entry mode">
+          <button type="button" id="coordGridBtn" aria-pressed="true">Grid X / Y</button>
+          <button type="button" id="coordLatLngBtn" aria-pressed="false">Latitude / Longitude</button>
+        </div>
+        <div class="frow" id="gridFields">
+          <div class="field"><label for="gridX">Grid X (0–64, west→east)</label>
+            <input id="gridX" type="number" min="0" max="64" step="0.1" inputmode="decimal" /></div>
+          <div class="field"><label for="gridY">Grid Y (0–42, north→south)</label>
+            <input id="gridY" type="number" min="0" max="42" step="0.1" inputmode="decimal" /></div>
+        </div>
+        <div class="frow" id="latLngFields" hidden>
+          <div class="field"><label for="latInput">Latitude (17.60–17.95)</label>
+            <input id="latInput" type="number" min="17.60" max="17.95" step="0.00001" inputmode="decimal" /></div>
+          <div class="field"><label for="lngInput">Longitude (82.72–83.53)</label>
+            <input id="lngInput" type="number" min="82.72" max="83.53" step="0.00001" inputmode="decimal" /></div>
+        </div>
+        <div class="coordReadout" id="coordReadout">—</div>
+        <div class="frow3">
+          <div class="field"><label for="peopleInput">People</label>
+            <input id="peopleInput" type="number" min="1" max="50" step="1" value="8" inputmode="numeric" /></div>
+          <div class="field"><label for="prioSelect">Priority</label>
+            <select id="prioSelect">
+              <option value="5">P5 · Critical</option><option value="4" selected>P4 · High</option>
+              <option value="3">P3 · Medium</option><option value="2">P2 · Low</option><option value="1">P1 · Routine</option>
+            </select></div>
+          <div class="field"><label for="sensorSelect">Sensor needed</label>
+            <select id="sensorSelect">
+              <option value="thermal" selected>Thermal camera</option><option value="medical">Medical kit</option>
+              <option value="lidar">Lidar</option><option value="lift">Heavy lift</option>
+            </select></div>
+        </div>
+        <div class="field">
+          <label for="tauSelect">Survivability window (how fast help must arrive)</label>
+          <select id="tauSelect">
+            <option value="10">Critical — τ 10 min (rising water / trapped)</option>
+            <option value="16">Urgent — τ 16 min</option>
+            <option value="26" selected>Standard — τ 26 min</option>
+            <option value="40">Stable — τ 40 min (safe rooftop / shelter)</option>
+          </select>
+        </div>
+        <div class="formError" id="locError" role="alert"></div>
+        <div class="btnrow">
+          <button class="btn primary" type="submit" id="addLocBtn">＋ Add point &amp; form route</button>
+          <button class="btn" type="button" id="pickMapBtn">⌖ Pick on map</button>
+        </div>
+        <p class="hint" style="margin:10px 0 0">Preset coordinates are the real place coordinates; their grid position is a schematic projection into this simulation sector, so route distances are simulator kilometres, not real-world distances.</p>
+      </form>
+    </section>
+
+    <section class="panel" id="navPanel" aria-label="Drone navigation">
+      <div class="navHead">
+        <div>
+          <h2>Drone navigation</h2>
+          <p class="hint" style="margin:0">Turn-by-turn route for the selected drone, from its A* path.</p>
+        </div>
+        <select id="navDroneSelect" aria-label="Select drone for navigation view"></select>
+      </div>
+      <div class="navSummary" id="navSummary"></div>
+      <div class="nowBanner">
+        <div class="nowArrow" id="nowArrow" aria-hidden="true">↑</div>
+        <div>
+          <div class="nowTitle" id="nowTitle">Route ready</div>
+          <div class="nowMeta" id="nowMeta">Press Navigate and follow the arrow on the map.</div>
+        </div>
+      </div>
+      <div class="navProgress" role="progressbar" aria-label="Route progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="navProgressBar"><i id="navProgressFill"></i></div>
+      <div class="navProgressLab"><span id="navProgressText">0% of inspection route flown</span><span id="navRemaining"></span></div>
+      <div class="btnrow" style="margin-bottom:12px">
+        <button class="btn primary" type="button" id="navPlayBtn">▶ Navigate route</button>
+        <button class="btn" type="button" id="navRestartBtn">↺ Restart from launch</button>
+      </div>
+      <ol class="navSteps" id="navSteps"></ol>
+    </section>
+  </div>
+
+  <section class="panel" id="inspectionPanel" style="margin-top:14px" aria-label="Inspection points">
+    <h2>Inspection points — live status</h2>
+    <p class="hint">Every rescue / inspection point in the selected plan. Status follows the mission clock: pending → en route → scanning → done. Click a point to highlight it on the map and load its drone into the navigation view.</p>
+    <div class="inspGrid" id="inspectionList"></div>
+  </section>
 
   <section class="pareto" id="pareto" aria-label="Pareto plans"></section>
 
@@ -443,6 +597,26 @@ const DRONE_DEFS=[
   {name:"Echo · Endurance",      sensor:"thermal", speed:0.95, battery:98, drain:5.4, color:"#3ddc97", alt:90}
 ];
 const SENSOR_LABEL={thermal:"Thermal camera",lidar:"Lidar",medical:"Medical kit",lift:"Heavy lift"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Schematic projection of the Vizag region into the simulation grid (north up).
+   Preset lat/lng are real place coordinates; grid positions and route km are simulator values. */
+const GEO={latTop:17.95,latBot:17.60,lngLeft:82.72,lngRight:83.53};
+function gridToLatLng(x,y){
+  return {lat:GEO.latTop-(y/GH)*(GEO.latTop-GEO.latBot),
+          lng:GEO.lngLeft+(x/GW)*(GEO.lngRight-GEO.lngLeft)};
+}
+function latLngToGrid(lat,lng){
+  return {x:(lng-GEO.lngLeft)/(GEO.lngRight-GEO.lngLeft)*GW,
+          y:(GEO.latTop-lat)/(GEO.latTop-GEO.latBot)*GH};
+}
+const PRESETS=[
+  {name:"RK Beach",   lat:17.70792,lng:83.31307,people:8, prio:4,sensor:"thermal",tau:16},
+  {name:"NAD Junction",lat:17.74265,lng:83.23550,people:12,prio:4,sensor:"lift",   tau:22},
+  {name:"Gajuwaka",   lat:17.68083,lng:83.20208,people:10,prio:3,sensor:"lift",   tau:26},
+  {name:"Madhurawada",lat:17.80171,lng:83.35326,people:6, prio:3,sensor:"thermal",tau:26},
+  {name:"Anakapalli", lat:17.65909,lng:82.80184,people:15,prio:4,sensor:"lift",   tau:22},
+  {name:"Bheemili",   lat:17.88938,lng:83.45031,people:5, prio:5,sensor:"thermal",tau:12}
+];
 const ORIGINAL_BATTERY=DRONE_DEFS.map(d=>d.battery);
 function initialTasks(){return [
   {name:"Rooftop family, MVP Colony",   x:30,y:14,people:6, prio:4,sensor:"thermal",tau:26,service:1.6},
@@ -463,7 +637,8 @@ function resetState(){
   state={ wind:14, tasks:initialTasks(), userBlocks:[], mode:"inspect",
           plans:{}, selected:"lives", greedy:null, mc:null, runtimeMs:0,
           simTime:0, playing:false, sosCount:0, storm:false, blockVersion:0,
-          selectedDrone:0, selectedTask:0, beforeAfter:null };
+          selectedDrone:0, selectedTask:0, beforeAfter:null,
+          navDrone:0, navSteps:[], navLegKm:0, navStatusSig:"", coordMode:"grid" };
   pathCache.clear();
 }
 const pathCache=new Map();
@@ -835,6 +1010,7 @@ function renderAll(){
   $("minReserve").textContent=fmt(ev.minReserve,0)+"% battery";
   $("sensorMatch").textContent=ev.matched+"/"+state.tasks.length+" exact";
 
+  renderNavigation(ev); renderInspection(ev);
   renderPareto(); renderBeforeAfter(); renderConflicts(ev); renderObjectiveGrid(g);
   renderWhy(ev,g); renderMC(mc); renderCompare(ev,g);
   renderFleet(ev); renderTasks(ev); renderJudgeControls(); updateClock();
@@ -875,7 +1051,7 @@ function renderBeforeAfter(){
     ["Conflicts","conflicts",v=>String(v),false],
     ["Constraint violations","violations",v=>String(v),false]
   ];
-  let html=`<div class="baLabel"><b>${ba.label}</b> — replanned under the ${ba.next.plan} objective. Tasks covered: ${ba.prev.coveredTasks}/${ba.prev.totalTasks} → ${ba.next.coveredTasks}/${ba.next.totalTasks}.</div>
+  let html=`<div class="baLabel"><b>${esc(ba.label)}</b> — replanned under the ${ba.next.plan} objective. Tasks covered: ${ba.prev.coveredTasks}/${ba.prev.totalTasks} → ${ba.next.coveredTasks}/${ba.next.totalTasks}.</div>
   <div class="baGrid"><div class="hd">Metric</div><div class="hd num">Before</div><div class="hd num">After</div><div class="hd num">Delta</div>`;
   for(const [lab,key,format,higherBetter] of rows){
     const a=ba.prev[key], b=ba.next[key], d=b-a;
@@ -931,7 +1107,7 @@ function renderJudgeControls(){
   const ts=$("taskSelect"), ds=$("droneSelect");
   if(state.selectedTask>=state.tasks.length) state.selectedTask=0;
   ts.innerHTML=state.tasks.map((t,i)=>
-    `<option value="${i}" ${i===state.selectedTask?"selected":""}>P${t.prio} · ${t.name}</option>`).join("");
+    `<option value="${i}" ${i===state.selectedTask?"selected":""}>P${t.prio} · ${esc(t.name)}</option>`).join("");
   ds.innerHTML=DRONE_DEFS.map((d,i)=>
     `<option value="${i}" ${i===state.selectedDrone?"selected":""}>${d.name} — battery ${fmt(d.battery,0)}%</option>`).join("");
   const t=state.tasks[state.selectedTask];
@@ -948,7 +1124,7 @@ function renderWhy(ev,g){
   let urgent=0; state.tasks.forEach((t,i)=>{if(t.tau<state.tasks[urgent].tau)urgent=i});
   const ut=state.tasks[urgent];
   const uDrone=ev.chrom.assign[urgent];
-  items.push(`Fastest-decaying task “${ut.name}” (τ=${ut.tau} min) is reached at <b>T+${fmt(ev.arrivals[urgent])} min</b> by ${DRONE_DEFS[uDrone].name.split(" ·")[0]} — every minute of delay there costs ~${fmt(ut.people/ut.tau*Math.exp(-ev.arrivals[urgent]/ut.tau),2)} expected lives.`);
+  items.push(`Fastest-decaying task “${esc(ut.name)}” (τ=${ut.tau} min) is reached at <b>T+${fmt(ev.arrivals[urgent])} min</b> by ${DRONE_DEFS[uDrone].name.split(" ·")[0]} — every minute of delay there costs ~${fmt(ut.people/ut.tau*Math.exp(-ev.arrivals[urgent]/ut.tau),2)} expected lives.`);
   items.push(`<b>${ev.matched} of ${state.tasks.length}</b> tasks get an exact sensor match (thermal / lidar / medical / lift); mismatches are penalised in the objective, so the optimiser only accepts one when decay makes speed worth it.`);
   items.push(`Across <b>220 counterfactual futures</b> (wind shocks + 5% drone failure) the median outcome is <b>${fmt(ev.mc.median)} lives</b> and even the worst decile holds <b>${fmt(ev.mc.p10)}</b> — the plan is robust, not tuned to perfect weather.`);
   items.push(`Worst-case battery reserve stays at <b>${fmt(ev.minReserve,0)}%</b>, keeping every drone able to return or take a second-wave task.`);
@@ -1003,7 +1179,7 @@ function renderFleet(ev){
       <span class="dspec">${SENSOR_LABEL[d.sensor]} · ${fmt(d.speed*60,0)} km/h · alt ${d.alt} m</span></div>
       <div class="batt"><i style="width:${remain}%;background:${remain>35?"var(--green)":remain>18?"var(--amber)":"var(--red)"}"></i></div>
       <div class="dmeta">Battery <b>${fmt(d.battery,0)}%</b> start → <b>${fmt(remain,0)}%</b> after mission · finishes <b>T+${fmt(s.finish)} min</b>
-      <button type="button" class="miniBtn selBtn" data-select-drone="${i}">${i===state.selectedDrone?"Selected":"Select"}</button><br>${taskNames}</div>
+      <button type="button" class="miniBtn selBtn" data-select-drone="${i}">${i===state.selectedDrone?"Selected":"Select"}</button><br>${esc(taskNames)}</div>
     </div>`;
   }).join("");
 }
@@ -1011,13 +1187,198 @@ function renderTasks(ev){
   const order=state.tasks.map((t,i)=>i).sort((a,b)=>(ev.arrivals[a]??99)-(ev.arrivals[b]??99));
   $("taskList").innerHTML=order.map(i=>{
     const t=state.tasks[i], d=DRONE_DEFS[ev.chrom.assign[i]];
-    return `<li><button type="button" class="prio p${t.prio}" data-prio-cycle="${i}" title="Click to cycle priority" aria-label="Cycle priority of ${t.name}">P${t.prio}</button>
-      <div class="taskmain"><div class="tname">${t.name}</div>
+    return `<li><button type="button" class="prio p${t.prio}" data-prio-cycle="${i}" title="Click to cycle priority" aria-label="Cycle priority of ${esc(t.name)}">P${t.prio}</button>
+      <div class="taskmain"><div class="tname">${esc(t.name)}</div>
       <div class="tmeta">${t.people} people · needs ${SENSOR_LABEL[t.sensor]} · τ=${t.tau} min · <span class="cdot" style="background:${d.color}"></span>${d.name.split(" ·")[0]}</div>
-      <div class="taskBtns"><button type="button" class="miniBtn" data-prio-delta="${i}:-1" aria-label="Decrease priority of ${t.name}">− P</button>
-      <button type="button" class="miniBtn" data-prio-delta="${i}:1" aria-label="Increase priority of ${t.name}">+ P</button></div></div>
+      <div class="taskBtns"><button type="button" class="miniBtn" data-prio-delta="${i}:-1" aria-label="Decrease priority of ${esc(t.name)}">− P</button>
+      <button type="button" class="miniBtn" data-prio-delta="${i}:1" aria-label="Increase priority of ${esc(t.name)}">+ P</button></div></div>
       <div class="taskside"><b>${fmt(ev.taskLives[i]||0)}</b> lives<br>T+${fmt(ev.arrivals[i]??0)} min</div></li>`;
   }).join("");
+}
+
+/* ============ navigation view (turn-by-turn from the A* path) ============ */
+function bearingDeg(a,b){ // grid x=east, y=south; compass bearing, north=0
+  const deg=Math.atan2(b.x-a.x,-(b.y-a.y))*180/Math.PI;
+  return (deg+360)%360;
+}
+function compass(deg){
+  return ["north","north-east","east","south-east","south","south-west","west","north-west"][Math.round(deg/45)%8];
+}
+function compassArrow(deg){
+  return ["↑","↗","→","↘","↓","↙","←","↖"][Math.round(deg/45)%8];
+}
+function simplifyPath(points,eps){ // Ramer–Douglas–Peucker: keep the real turns, drop staircase noise
+  if(points.length<3) return points.slice();
+  const keep=new Array(points.length).fill(false);
+  keep[0]=keep[points.length-1]=true;
+  const stack=[[0,points.length-1]];
+  while(stack.length){
+    const [s,e]=stack.pop(), a=points[s], b=points[e];
+    const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+    let maxD=0, idx=-1;
+    for(let i=s+1;i<e;i++){
+      const d=Math.abs(dy*points[i].x-dx*points[i].y+b.x*a.y-b.y*a.x)/len;
+      if(d>maxD){maxD=d;idx=i;}
+    }
+    if(maxD>eps&&idx>0){keep[idx]=true;stack.push([s,idx],[idx,e]);}
+  }
+  return points.filter((_,i)=>keep[i]);
+}
+function legBatteryUsed(km,di,service){
+  const d=DRONE_DEFS[di];
+  return km*d.drain*(1+state.wind/130)+(service?service*0.9:0);
+}
+function buildNavSteps(ev,di){
+  const d=DRONE_DEFS[di], legs=ev.legsByDrone[di], steps=[];
+  let battery=d.battery, totalKm=0;
+  const first=legs[0];
+  steps.push({icon:"◎",start:0,end:first?first.start:0,
+    title:`Launch from Base — climb to ${d.alt} m`,
+    meta:`T+0.0 min · altitude ${d.alt} m · battery ${fmt(battery,0)}% · ${SENSOR_LABEL[d.sensor]}`});
+  legs.forEach((leg,li)=>{
+    const t=state.tasks[leg.task];
+    const pts=simplifyPath(leg.path,1.1);
+    let prevBearing=null, flownKm=0;
+    for(let i=1;i<pts.length;i++){
+      const segKm=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y)*CELL;
+      if(segKm<0.04) continue;
+      const brg=bearingDeg(pts[i-1],pts[i]);
+      const frac=leg.km?Math.min(1,(flownKm+segKm)/leg.km):1;
+      const eta=i===pts.length-1?leg.end:leg.start+(leg.end-leg.start)*frac;
+      const battAt=battery-legBatteryUsed(leg.km*frac,di,0);
+      let verb;
+      if(prevBearing===null) verb=li===0?`Head ${compass(brg)}`:`Depart ${state.tasks[legs[li-1].task].name.split(",")[0]} — head ${compass(brg)}`;
+      else{
+        let delta=((brg-prevBearing+540)%360)-180;
+        if(Math.abs(delta)<22) verb=`Continue ${compass(brg)}`;
+        else verb=`Turn ${delta>0?"right":"left"} — head ${compass(brg)}`;
+      }
+      const last=i===pts.length-1;
+      steps.push({icon:compassArrow(brg),start:leg.start+(leg.end-leg.start)*(leg.km?flownKm/leg.km:0),end:eta,
+        title:last?`${verb} to ${t.name}`:`${verb} for ${fmt(segKm,2)} km`,
+        meta:`${fmt(segKm,2)} km · ETA T+${fmt(eta)} min · altitude ${d.alt} m · battery ${fmt(Math.max(0,battAt),0)}%${leg.feasible?"":" · ⚠ beyond safe reserve"}`});
+      prevBearing=brg; flownKm+=segKm;
+    }
+    battery-=legBatteryUsed(leg.km,di,leg.service);
+    totalKm+=leg.km;
+    steps.push({icon:"⌖",start:leg.end,end:leg.end+leg.service,
+      title:`Arrive ${t.name} — scan / assist ${t.people} people`,
+      meta:`Arrived T+${fmt(leg.end)} min · ${fmt(leg.service)} min on station · P${t.prio} · needs ${SENSOR_LABEL[t.sensor]} · battery ${fmt(Math.max(0,battery),0)}%`});
+  });
+  // return to base (planned leg; rescue mission time ends at the last inspection point)
+  const finish=ev.droneStats[di].finish;
+  let returnKm=0,returnMin=0;
+  if(legs.length){
+    const lastTask=state.tasks[legs[legs.length-1].task];
+    const route=astar(lastTask.x,lastTask.y,BASE.x,BASE.y);
+    returnKm=route.km;
+    const dx=BASE.x-lastTask.x, dy=BASE.y-lastTask.y, dl=Math.hypot(dx,dy)||1;
+    const tail=(dx/dl*WIND_DIR.x+dy/dl*WIND_DIR.y)*(state.wind/60)*0.45;
+    returnMin=returnKm/Math.max(0.32,d.speed+tail);
+    const brg=bearingDeg(lastTask,BASE);
+    const battEnd=battery-legBatteryUsed(returnKm,di,0);
+    steps.push({icon:compassArrow(brg),start:finish,end:finish+returnMin,
+      title:`Return to Base — head ${compass(brg)}`,
+      meta:`${fmt(returnKm,2)} km · ETA T+${fmt(finish+returnMin)} min · altitude ${d.alt} m · battery ${fmt(Math.max(0,battEnd),0)}% on landing`});
+    steps.push({icon:"✓",start:finish+returnMin,end:finish+returnMin+0.01,
+      title:"Arrive Base — route complete",
+      meta:`${legs.length} inspection point${legs.length===1?"":"s"} · ${fmt(totalKm+returnKm,2)} km total · battery ${fmt(Math.max(0,battEnd),0)}% remaining`});
+    battery=battEnd;
+  }else{
+    steps.push({icon:"◎",start:0,end:0.01,title:"Standby at Base — no inspection points assigned in this plan",
+      meta:`Battery ${fmt(d.battery,0)}% · ready for a second wave or a new location`});
+  }
+  return {steps,totalKm:totalKm+returnKm,legKm:totalKm,returnKm,returnMin,batteryEnd:battery,finish};
+}
+function renderNavigation(ev){
+  const di=state.navDrone, d=DRONE_DEFS[di];
+  $("navDroneSelect").innerHTML=DRONE_DEFS.map((dr,i)=>
+    `<option value="${i}" ${i===di?"selected":""}>${dr.name}</option>`).join("");
+  const nav=buildNavSteps(ev,di);
+  state.navSteps=nav.steps; state.navLegKm=nav.legKm; state.navInfo=nav;
+  const stops=ev.legsByDrone[di].length;
+  $("navSummary").innerHTML=
+    `<span class="chip"><b style="color:${d.color}">●</b> ${esc(d.name)}</span>
+     <span class="chip">DISTANCE <b>${fmt(nav.totalKm,2)} km</b></span>
+     <span class="chip">STOPS <b>${stops}</b></span>
+     <span class="chip">RESCUE DONE <b>T+${fmt(nav.finish)} min</b></span>
+     <span class="chip">BACK AT BASE <b>T+${fmt(nav.finish+nav.returnMin)} min</b></span>
+     <span class="chip">ALTITUDE <b>${d.alt} m</b></span>
+     <span class="chip">BATTERY <b>${fmt(d.battery,0)}% → ${fmt(Math.max(0,nav.batteryEnd),0)}%${nav.batteryEnd<8?" ⚠":""}</b></span>`;
+  $("navSteps").innerHTML=nav.steps.map((s,i)=>
+    `<li data-nav-step="${i}"><span class="stepIcon" aria-hidden="true">${s.icon}</span>
+     <span><span class="stepTitle">${esc(s.title)}</span><div class="stepMeta">${esc(s.meta)}</div></span></li>`).join("");
+  updateNavProgress(true);
+}
+function pointStatus(ev,i){
+  const di=ev.chrom.assign[i];
+  const legs=ev.legsByDrone[di];
+  const li=legs.findIndex(l=>l.task===i);
+  if(li<0) return {key:"pending",label:"Pending",di,leg:null};
+  const leg=legs[li], t=state.simTime;
+  // a drone's current destination is En route from launch (incl. its launch
+  // stagger) until arrival; later stops stay Pending until the stop before
+  // them has finished scanning
+  const isCurrentTarget=li===0||t>=legs[li-1].end+legs[li-1].service;
+  if(t<leg.end) return isCurrentTarget
+    ? {key:"enroute",label:"En route",di,leg}
+    : {key:"pending",label:"Pending",di,leg};
+  if(t<leg.end+leg.service) return {key:"scanning",label:"Scanning",di,leg};
+  return {key:"done",label:"Done",di,leg};
+}
+function renderInspection(ev){
+  state.navStatusSig=state.tasks.map((_,i)=>pointStatus(ev,i).key).join(",");
+  $("inspectionList").innerHTML=state.tasks.map((t,i)=>{
+    const st=pointStatus(ev,i), d=DRONE_DEFS[st.di];
+    const coords=t.lat!==undefined
+      ? `${fmt(t.lat,5)}, ${fmt(t.lng,5)} · grid ${fmt(t.x)}, ${fmt(t.y)}`
+      : `grid ${fmt(t.x)}, ${fmt(t.y)}`;
+    return `<button type="button" class="inspCard ${i===state.selectedTask?"sel":""}" data-inspection="${i}"
+      aria-label="Inspection point ${esc(t.name)}, status ${st.label}">
+      <span class="ihead"><span class="iname">${esc(t.name)}</span><span class="status ${st.key}">${st.label}</span></span>
+      <span class="imeta" style="display:block">
+        <span class="prio p${t.prio}">P${t.prio}</span> ${t.people} people · ${SENSOR_LABEL[t.sensor]}<br>
+        Drone <b><span class="cdot" style="background:${d.color}"></span>${esc(d.name.split(" ·")[0])}</b> · ETA <b>T+${fmt(ev.arrivals[i]??0)} min</b><br>
+        ${coords} · expected lives <b>${fmt(ev.taskLives[i]||0)}</b>
+      </span></button>`;
+  }).join("");
+}
+function updateNavProgress(force){
+  const ev=state.plans[state.selected]; if(!ev||!state.navSteps.length) return;
+  const t=state.simTime, di=state.navDrone;
+  // distance flown along this drone's inspection legs
+  let flown=0;
+  for(const leg of ev.legsByDrone[di]){
+    if(t>=leg.end) flown+=leg.km;
+    else if(t>leg.start) flown+=leg.km*(t-leg.start)/Math.max(0.001,leg.end-leg.start);
+  }
+  const pct=state.navLegKm>0?Math.min(100,flown/state.navLegKm*100):(t>0?100:0);
+  $("navProgressFill").style.width=pct+"%";
+  $("navProgressBar").setAttribute("aria-valuenow",String(Math.round(pct)));
+  $("navProgressText").textContent=`${fmt(pct,0)}% of inspection route flown · ${fmt(flown,2)} / ${fmt(state.navLegKm,2)} km`;
+  const nextLeg=ev.legsByDrone[di].find(l=>t<l.end);
+  $("navRemaining").textContent=nextLeg
+    ? `Next: ${state.tasks[nextLeg.task].name} · ETA T+${fmt(nextLeg.end)} min`
+    : "All inspection points reached";
+  // current instruction + step highlighting
+  let cur=state.navSteps.findIndex(s=>t>=s.start&&t<s.end);
+  if(cur<0) cur=t<state.navSteps[0].start?0:state.navSteps.length-1;
+  if(force||state._navCur!==cur){
+    state._navCur=cur;
+    const s=state.navSteps[cur];
+    $("nowArrow").textContent=s.icon;
+    $("nowTitle").textContent=s.title;
+    $("nowMeta").textContent=s.meta;
+    document.querySelectorAll("[data-nav-step]").forEach((el,i)=>{
+      el.classList.toggle("active",i===cur);
+      el.classList.toggle("done",i<cur);
+    });
+  }
+  $("navPlayBtn").textContent=state.playing?"⏸ Pause navigation":
+    (t>=ev.missionTime-0.01&&t>0?"↺ Navigate again":"▶ Navigate route");
+  // inspection statuses follow the clock
+  const sig=state.tasks.map((_,i)=>pointStatus(ev,i).key).join(",");
+  if(sig!==state.navStatusSig) renderInspection(ev);
 }
 
 /* ============ canvas map ============ */
@@ -1078,14 +1439,26 @@ function drawMap(now){
     ctx.beginPath();ctx.moveTo(px(p.x),py(p.y));ctx.lineTo(px(p.x+1.4),py(p.y+0.4));ctx.stroke();
     p.x+=sp*WIND_DIR.x*8; p.y+=sp*WIND_DIR.y*8; p.life-=0.004;
   }
-  // routes
+  // routes (navigation drone bright with marching dashes, others dimmed)
   ev.legsByDrone.forEach((legs,di)=>{
-    ctx.strokeStyle=DRONE_DEFS[di].color; ctx.lineWidth=Math.max(1.6,cell*0.22);
-    ctx.globalAlpha=0.85; ctx.lineJoin="round";
+    const isNav=di===state.navDrone;
+    ctx.strokeStyle=DRONE_DEFS[di].color;
+    ctx.lineWidth=isNav?Math.max(3,cell*0.42):Math.max(1.4,cell*0.2);
+    ctx.globalAlpha=isNav?0.95:0.38; ctx.lineJoin="round"; ctx.lineCap="round";
     for(const leg of legs){
       ctx.beginPath();
       leg.path.forEach((p,i)=>i?ctx.lineTo(px(p.x),py(p.y)):ctx.moveTo(px(p.x),py(p.y)));
       ctx.stroke();
+    }
+    if(isNav){
+      ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=Math.max(1.4,cell*0.18);
+      ctx.setLineDash([cell*0.9,cell*0.9]); ctx.lineDashOffset=-(now/45)%(cell*1.8);
+      for(const leg of legs){
+        ctx.beginPath();
+        leg.path.forEach((p,i)=>i?ctx.lineTo(px(p.x),py(p.y)):ctx.moveTo(px(p.x),py(p.y)));
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
     }
     ctx.globalAlpha=1;
   });
@@ -1103,6 +1476,21 @@ function drawMap(now){
     ctx.fill(); ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.4;ctx.stroke();
     ctx.fillStyle="#111827";ctx.font=`700 ${cell*1.25}px ui-monospace,monospace`;ctx.textAlign="center";
     ctx.fillText(String(t.people),px(t.x),py(t.y)+cell*0.45);ctx.textAlign="left";
+    if(i===state.selectedTask){ // selection ring
+      ctx.beginPath();ctx.arc(px(t.x),py(t.y),cell*2.0*pulse,0,Math.PI*2);
+      ctx.strokeStyle="rgba(45,212,238,.95)";ctx.lineWidth=2;ctx.stroke();
+    }
+    if(t.inspection||i===state.selectedTask){ // name label for entered / selected points
+      const label=t.name.length>26?t.name.slice(0,25)+"…":t.name;
+      ctx.font=`600 ${Math.max(10,cell*1.05)}px ui-monospace,monospace`;
+      const w=ctx.measureText(label).width+12;
+      const lx=Math.max(4,Math.min(CW-w-4,px(t.x)-w/2)), ly=Math.max(4,py(t.y)-cell*3.1);
+      ctx.fillStyle="rgba(7,13,24,.88)";
+      ctx.beginPath();ctx.roundRect(lx,ly,w,cell*1.7,6);ctx.fill();
+      ctx.strokeStyle="rgba(45,212,238,.6)";ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle="#cffafe";ctx.textAlign="center";
+      ctx.fillText(label,lx+w/2,ly+cell*1.22);ctx.textAlign="left";
+    }
   });
   // drones
   DRONE_DEFS.forEach((d,di)=>{
@@ -1118,6 +1506,29 @@ function drawMap(now){
     ctx.fillStyle=d.color;ctx.font=`700 ${cell*1.05}px ui-monospace,monospace`;ctx.textAlign="center";
     ctx.fillText(d.name[0],X,Y+cell*0.38);ctx.textAlign="left";
   });
+  // navigation arrow on the selected drone, pointing along its route
+  {
+    const di=state.navDrone, d=DRONE_DEFS[di];
+    const pos=dronePosAt(ev,di,state.simTime);
+    const ahead=dronePosAt(ev,di,Math.min(ev.missionTime,state.simTime+0.12));
+    let ang=Math.atan2(ahead.y-pos.y,ahead.x-pos.x);
+    if(Math.hypot(ahead.x-pos.x,ahead.y-pos.y)<0.01){
+      const nextLeg=ev.legsByDrone[di].find(l=>state.simTime<l.end);
+      if(nextLeg){const t=state.tasks[nextLeg.task];ang=Math.atan2(t.y-pos.y,t.x-pos.x);}
+      else ang=-Math.PI/2;
+    }
+    const X=px(pos.x),Y=py(pos.y),R=cell*1.9;
+    ctx.beginPath();ctx.arc(X,Y,R*1.05*pulse,0,Math.PI*2);
+    ctx.strokeStyle="rgba(45,212,238,.55)";ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(X,Y);ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(R,0);ctx.lineTo(-R*0.72,R*0.62);ctx.lineTo(-R*0.34,0);ctx.lineTo(-R*0.72,-R*0.62);ctx.closePath();
+    ctx.fillStyle="#2dd4ee";ctx.fill();
+    ctx.strokeStyle="#ecfeff";ctx.lineWidth=2;ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle="#a5f3fc";ctx.font=`700 ${Math.max(10,cell*1.0)}px ui-monospace,monospace`;ctx.textAlign="center";
+    ctx.fillText(d.name.split(" ·")[0].toUpperCase(),X,Y-R*1.45);ctx.textAlign="left";
+  }
 }
 function frame(now){
   const ev=state.plans[state.selected];
@@ -1133,6 +1544,7 @@ function updateClock(){
   const ev=state.plans[state.selected]; if(!ev) return;
   $("clock").textContent="T+"+fmt(state.simTime)+" / "+fmt(ev.missionTime)+" min";
   $("scrub").value=ev.missionTime?Math.round(state.simTime/ev.missionTime*1000):0;
+  updateNavProgress();
 }
 
 /* ============ interactions ============ */
@@ -1141,7 +1553,7 @@ function setMode(m){
   $("modeInspect").setAttribute("aria-pressed",m==="inspect");
   $("modeAdd").setAttribute("aria-pressed",m==="add");
   $("modeBlock").setAttribute("aria-pressed",m==="block");
-  $("hudMode").textContent=m==="add"?"ADD SOS":m==="block"?"BLOCK ROUTE":"INSPECT";
+  $("hudMode").textContent=m==="add"?"ADD SOS":m==="block"?"BLOCK ROUTE":m==="pick"?"PICK LOCATION":"INSPECT";
   canvas.style.cursor=m==="inspect"?"default":"crosshair";
 }
 $("modeInspect").addEventListener("click",()=>setMode("inspect"));
@@ -1168,6 +1580,15 @@ function applyBattery(idx,value){
 canvas.addEventListener("click",e=>{
   const r=canvas.getBoundingClientRect();
   const gx=(e.clientX-r.left)/r.width*GW, gy=(e.clientY-r.top)/r.height*GH;
+  if(state.mode==="pick"){
+    setFormCoords(gx,gy);
+    $("presetSelect").value="custom";
+    setMode("inspect");
+    $("locationPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    if(!$("locName").value.trim()) $("locName").focus();
+    showAlert("⌖ Location picked on the map — coordinates filled in below. Name it, set people / priority / sensor, then Add point & form route.");
+    return;
+  }
   if(state.mode==="inspect"){
     let nearest=-1,nearestDist=2.4;
     state.tasks.forEach((t,i)=>{const dist=Math.hypot(t.x-gx,t.y-gy);if(dist<nearestDist){nearestDist=dist;nearest=i;}});
@@ -1206,8 +1627,9 @@ $("taskList").addEventListener("click",e=>{
   if(delta){const [i,d]=delta.dataset.prioDelta.split(":").map(Number);changePriority(i,state.tasks[i].prio+d);}
 });
 $("droneSelect").addEventListener("change",e=>{
-  state.selectedDrone=+e.target.value;renderJudgeControls();
-  renderFleet(state.plans[state.selected]);
+  state.selectedDrone=+e.target.value;state.navDrone=state.selectedDrone;
+  renderJudgeControls();renderFleet(state.plans[state.selected]);
+  renderNavigation(state.plans[state.selected]);
 });
 $("battSlider").addEventListener("input",e=>{$("battVal").textContent=e.target.value+"%";});
 $("battApply").addEventListener("click",()=>applyBattery(state.selectedDrone,+$("battSlider").value));
@@ -1217,8 +1639,10 @@ $("fleet").addEventListener("click",e=>{
   const card=e.target.closest("[data-drone]");
   const idx=btn?+btn.dataset.selectDrone:(card?+card.dataset.drone:null);
   if(idx===null) return;
-  state.selectedDrone=idx;renderJudgeControls();renderFleet(state.plans[state.selected]);
-  showAlert(`${DRONE_DEFS[idx].name} selected. Cut its battery in Judge controls §4, then Apply to replan.`);
+  state.selectedDrone=idx;state.navDrone=idx;
+  renderJudgeControls();renderFleet(state.plans[state.selected]);
+  renderNavigation(state.plans[state.selected]);
+  showAlert(`${DRONE_DEFS[idx].name} selected — its route is now in the navigation view. Cut its battery in Judge controls §4, then Apply to replan.`);
 });
 let windTimer=null;
 $("wind").addEventListener("input",e=>{
@@ -1241,15 +1665,41 @@ $("runBtn").addEventListener("click",()=>runPlanner("Planner re-run complete: A*
 $("resetBtn").addEventListener("click",()=>{
   const sel=state.selected;
   resetState(); state.selected=sel;
-  $("wind").value=state.wind; setMode("inspect");
+  $("wind").value=state.wind; setMode("inspect"); initLocationForm();
   $("simState").textContent="FLEET READY · VISAKHAPATNAM FLOOD SECTOR";
   runPlanner("Scenario reset to the original 10-task flood sector.");
 });
-$("playBtn").addEventListener("click",()=>{
+function togglePlay(){
   const ev=state.plans[state.selected];
   if(state.simTime>=ev.missionTime-0.01) state.simTime=0;
   state.playing=!state.playing;
   $("playBtn").textContent=state.playing?"⏸ Pause":"▶ Play mission";
+  updateClock();
+}
+$("playBtn").addEventListener("click",togglePlay);
+$("navPlayBtn").addEventListener("click",()=>{
+  togglePlay();
+  if(state.playing) $("mapPanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("navRestartBtn").addEventListener("click",()=>{
+  state.simTime=0;state.playing=true;
+  $("playBtn").textContent="⏸ Pause";
+  updateClock();
+  $("mapPanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("navDroneSelect").addEventListener("change",e=>{
+  state.navDrone=+e.target.value;state.selectedDrone=state.navDrone;
+  renderJudgeControls();renderFleet(state.plans[state.selected]);
+  renderNavigation(state.plans[state.selected]);
+});
+$("inspectionList").addEventListener("click",e=>{
+  const card=e.target.closest("[data-inspection]"); if(!card) return;
+  const i=+card.dataset.inspection, ev=state.plans[state.selected];
+  state.selectedTask=i;
+  state.navDrone=ev.chrom.assign[i]; state.selectedDrone=state.navDrone;
+  renderAll();
+  $("mapPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  showAlert(`⌖ ${state.tasks[i].name} — ${DRONE_DEFS[state.navDrone].name} is assigned, ETA T+${fmt(ev.arrivals[i]??0)} min. Its turn-by-turn route is in the navigation view.`);
 });
 $("scrub").addEventListener("input",e=>{
   const ev=state.plans[state.selected];
@@ -1257,9 +1707,116 @@ $("scrub").addEventListener("input",e=>{
   updateClock();
 });
 
+/* ============ location entry form ============ */
+function setFormCoords(x,y,lat,lng,keep){
+  x=Math.max(0,Math.min(GW,x)); y=Math.max(0,Math.min(GH,y));
+  const ll=(lat!==undefined&&lng!==undefined)?{lat,lng}:gridToLatLng(x,y);
+  if(keep!=="grid"){$("gridX").value=fmt(x,1); $("gridY").value=fmt(y,1);}
+  if(keep!=="latlng"){$("latInput").value=fmt(ll.lat,5); $("lngInput").value=fmt(ll.lng,5);}
+  $("coordReadout").textContent=
+    `→ Grid (${fmt(x,1)}, ${fmt(y,1)}) · ${fmt(ll.lat,5)}, ${fmt(ll.lng,5)} · sector ${GEO.latBot}–${GEO.latTop}°N, ${GEO.lngLeft}–${GEO.lngRight}°E`;
+}
+function setCoordMode(mode){
+  state.coordMode=mode;
+  $("coordGridBtn").setAttribute("aria-pressed",mode==="grid");
+  $("coordLatLngBtn").setAttribute("aria-pressed",mode==="latlng");
+  $("gridFields").hidden=mode!=="grid";
+  $("latLngFields").hidden=mode!=="latlng";
+}
+$("coordGridBtn").addEventListener("click",()=>setCoordMode("grid"));
+$("coordLatLngBtn").addEventListener("click",()=>setCoordMode("latlng"));
+function fillPreset(idx){
+  const p=PRESETS[idx]; if(!p) return;
+  const g=latLngToGrid(p.lat,p.lng);
+  $("locName").value=p.name;
+  setFormCoords(g.x,g.y,p.lat,p.lng);
+  $("peopleInput").value=p.people;
+  $("prioSelect").value=String(p.prio);
+  $("sensorSelect").value=p.sensor;
+  // nearest survivability-window option
+  const tauOpts=[10,16,26,40];
+  $("tauSelect").value=String(tauOpts.reduce((a,b)=>Math.abs(b-p.tau)<Math.abs(a-p.tau)?b:a));
+  $("locError").classList.remove("show");
+}
+$("presetSelect").addEventListener("change",e=>{
+  if(e.target.value!=="custom") fillPreset(+e.target.value);
+});
+["gridX","gridY"].forEach(id=>$(id).addEventListener("input",()=>{
+  const x=parseFloat($("gridX").value), y=parseFloat($("gridY").value);
+  if(isFinite(x)&&isFinite(y)){setFormCoords(x,y,undefined,undefined,"grid");$("presetSelect").value="custom";}
+}));
+["latInput","lngInput"].forEach(id=>$(id).addEventListener("input",()=>{
+  const lat=parseFloat($("latInput").value), lng=parseFloat($("lngInput").value);
+  if(isFinite(lat)&&isFinite(lng)){
+    const g=latLngToGrid(lat,lng);
+    setFormCoords(g.x,g.y,lat,lng,"latlng");$("presetSelect").value="custom";
+  }
+}));
+$("pickMapBtn").addEventListener("click",()=>{
+  setMode("pick");
+  $("mapPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  showAlert("⌖ Pick mode: click anywhere on the map and its coordinates will fill the location form.");
+});
+$("locForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const err=$("locError");
+  const fail=msg=>{err.textContent=msg;err.classList.add("show");};
+  let name=$("locName").value.trim();
+  if(!name) return fail("Enter a location name (or choose a Vizag preset) so the inspection point is identifiable on the map.");
+  let x,y,lat,lng;
+  if(state.coordMode==="grid"){
+    x=parseFloat($("gridX").value); y=parseFloat($("gridY").value);
+    if(!isFinite(x)||!isFinite(y)||x<0||x>GW||y<0||y>GH)
+      return fail(`Grid coordinates must be X 0–${GW} and Y 0–${GH}. Use “Pick on map” if unsure.`);
+    // keep the exact lat/lng shown in the form (preset coordinates stay exact,
+    // not recomputed from the rounded grid values); the fields stay in sync on edit
+    lat=parseFloat($("latInput").value); lng=parseFloat($("lngInput").value);
+    if(!isFinite(lat)||!isFinite(lng)) ({lat,lng}=gridToLatLng(x,y));
+  }else{
+    lat=parseFloat($("latInput").value); lng=parseFloat($("lngInput").value);
+    if(!isFinite(lat)||!isFinite(lng)||lat<GEO.latBot||lat>GEO.latTop||lng<GEO.lngLeft||lng>GEO.lngRight)
+      return fail(`Latitude / longitude must fall inside the Vizag sector (${GEO.latBot}–${GEO.latTop}°N, ${GEO.lngLeft}–${GEO.lngRight}°E). Anakapalli to Bheemili fits; anything outside cannot be projected onto this sector.`);
+    ({x,y}=latLngToGrid(lat,lng));
+  }
+  const people=Math.round(parseFloat($("peopleInput").value));
+  if(!isFinite(people)||people<1||people>50) return fail("People count must be between 1 and 50.");
+  err.classList.remove("show");
+  if(state.tasks.some(t=>t.name===name)){
+    let n=2; while(state.tasks.some(t=>t.name===name+" #"+n)) n++;
+    name=name+" #"+n;
+  }
+  const before=captureBefore();
+  state.tasks.push({
+    name,x,y,lat,lng,inspection:true,
+    people,prio:+$("prioSelect").value,sensor:$("sensorSelect").value,
+    tau:+$("tauSelect").value,service:2.0
+  });
+  const idx=state.tasks.length-1;
+  state.selectedTask=idx;
+  runPlanner(undefined,`Inspection point added: ${name}`,before);
+  const ev=state.plans[state.selected];
+  state.navDrone=ev.chrom.assign[idx]; state.selectedDrone=state.navDrone;
+  renderAll();
+  // form the route in front of the user: restart the clock and fly it
+  state.simTime=0; state.playing=true;
+  $("playBtn").textContent="⏸ Pause";
+  updateClock();
+  $("mapPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  showAlert(`📍 ${name} added at grid (${fmt(x,1)}, ${fmt(y,1)}) · ${fmt(lat,5)}, ${fmt(lng,5)}. ${DRONE_DEFS[state.navDrone].name} is routed there — ETA T+${fmt(ev.arrivals[idx]??0)} min. Follow the arrow, or read the turn-by-turn steps in Drone navigation.`);
+  $("locName").value=""; $("presetSelect").value="custom";
+});
+function initLocationForm(){
+  $("presetSelect").innerHTML=
+    `<option value="custom">Custom location (type your own)</option>`+
+    PRESETS.map((p,i)=>`<option value="${i}" ${i===0?"selected":""}>${esc(p.name)} — ${fmt(p.lat,5)}, ${fmt(p.lng,5)}</option>`).join("");
+  setCoordMode("grid");
+  fillPreset(0);
+}
+
 /* ============ boot ============ */
 resetState();
 sizeCanvas();
+initLocationForm();
 runPlanner();
 requestAnimationFrame(frame);
 </script>
