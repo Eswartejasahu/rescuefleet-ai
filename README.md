@@ -27,7 +27,11 @@ Other planners optimize distance. RescueFleet optimizes **expected lives saved**
 4. Judge changes — add urgent SOS, block a route, change priority, cut battery, storm shock; live re-plan.
 5. Routes / assignments / conflicts / scores — map routes, objective table, Before → After panel.
 6. Heterogeneous drones — thermal / camera / LiDAR, different speed, battery and range; sensor matching in the score.
-7. Baseline comparison — greedy nearest-task baseline, beaten by +67% expected lives.
+7. Baseline comparison — greedy nearest-task baseline, improvement shown live in the app.
+10. Battery Intelligence — energy is a hard constraint: per-drone start/remaining/reserve-after-return, range, SAFE/WARNING/CRITICAL status, 8% reserve floor, and automatic task reassignment explanation when battery is cut. Return-to-base leg is included in feasibility.
+11. Location entry + navigation — enter a named location (grid X/Y or latitude/longitude, or Vizag presets) and the assigned drone gets a turn-by-turn route: launch, headings, distance, ETA, battery per leg, arrive-and-scan, return. Live inspection-points board: pending / en route / scanning / done.
+12. Multimodal Evidence Fusion — each location combines aerial-imagery flood extent, incident text reports and drone-sensor readings into a fused priority with per-modality contribution bars, confidence/uncertainty, and model-output vs ground-truth badges. Judges change weights/scenarios and compare rankings; precision, recall, F1, Spearman agreement and top-5 overlap are computed live against the labelled set.
+13. Modality disagreement (safety-first) — School shelter: imagery says LOW (22) but a fresh text report says CRITICAL (92, 18 children). The system flags CONFLICT, drops confidence to 52% ±22, and escalates instead of blind-averaging (fused 84, rank #4 vs blind average 61, rank #7), assigning a thermal drone to verify. Reverse cases (stale report discounted; LiDAR over imagery) are also selectable.
 8. Conflicts — separation/overlap detected, resolved with altitude layers (60–100 m) + launch stagger.
 9. Runtime — about 0.9 seconds per re-plan, shown in the app.
 
@@ -53,22 +57,24 @@ Other planners optimize distance. RescueFleet optimizes **expected lives saved**
 Built-in synthetic flood scenario: 5 heterogeneous drones (thermal/camera/LiDAR, different battery, speed, range), 10 rescue points with people counts, priorities and required sensors, no-fly zones, and wind starting at 14 km/h. Judges can change all of it live.
 
 ## Three test scenarios
-1. **Normal run** — press Play / Run planner: Max Lives plan shows 54.6 expected lives in 10.8 min, +67% vs the greedy baseline.
+1. **Normal run** — press Play / Run planner: Max Lives plan shows 54.4 expected lives in 10.8 min (return-to-base energy included), vs the greedy baseline shown live in the app.
 2. **Urgent SOS added** — tap the map/city to add an urgent rescue point: the planner reassigns (thermal drone to a thermal SOS) and the Before → After panel shows the lives/time change.
 3. **Storm shock / route blocked** — wind rises 14 → 32 km/h or a route is blocked: routes redraw around no-fly zones, assignments shift to stronger/nearer drones, conflicts are listed with their resolutions.
 
 ## Demo script (3 minutes)
 1. Open the 3D command center, press Play — flooded city, drones launch and fly their routes.
-2. Switch to the 2D planner. Point to expected lives vs the greedy baseline (+67%).
+2. Switch to the 2D planner. Battery Intelligence is the first screen: point to reserve-after-return and the 8% floor. Then expected lives vs the greedy baseline (live %).
 3. Ask the judge to add an urgent rescue point. Re-plan happens live.
 4. Ask the judge to block a route. Routes redraw around it.
 5. Judge controls: raise a task priority, cut a drone battery (-20% shock), press Storm Shock. Before → After shows lives/time/coverage change.
-6. Switch Pareto plans: Max Lives -> Fastest -> Safest. Show trade-off numbers and the objective-score table.
-7. Close: "We don't send the nearest drone. We send the drone that saves the most lives across 220 futures."
+6. Add a named location (or Vizag preset) — show the turn-by-turn navigation route and inspection board.
+7. Multimodal fusion: open the School shelter disagreement case — imagery LOW vs text CRITICAL, CONFLICT flag, safety-first escalation, thermal verification. Change a weight and show rankings move.
+8. Switch Pareto plans: Max Lives -> Fastest -> Safest. Show trade-off numbers and the objective-score table.
+9. Close: "We don't send the nearest drone. We send the drone that saves the most lives across 220 futures."
 
 ## Live app numbers
-- Max Lives: 54.6 expected lives, 10.8 min · Fastest: 46.3 lives, 9.6 min · Safest: 47.5 lives, 36% reserve
-- +67% expected lives vs greedy nearest-drone baseline · 5-minute delay regret: about 10 lives (exact live value shown in app)
+- Max Lives: 54.4 expected lives, 10.8 min, 13% minimum reserve after return · Fastest: 47.1 lives, 9.7 min, 17% minimum reserve · Safest: 47.8 lives, 50% average reserve after return
+- Greedy-baseline improvement and 5-minute delay regret: exact live values shown in the app (read them off the screen; they recompute with every judge change)
 
 ## Honest limitations
 Simulation only; survivability curve is an assumption; no real drone/weather API; synthetic scenario. AI tools were used transparently during development per guidelines; the team can explain the algorithms above.
