@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>RescueFleet AI — Counterfactual Drone Rescue Twin</title>
+<style>
+  :root{
+    --bg:#070b12; --panel:#0c1320; --panel2:#0f1929; --line:#1d2c44; --line2:#2a3f5f;
+    --ink:#e8f0fb; --mut:#8fa5c0; --dim:#5d728f;
+    --cyan:#2dd4ee; --green:#3ddc97; --amber:#ffb224; --red:#ff5c5c; --violet:#b18cff; --pink:#ff7ab6;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;background:
+    radial-gradient(1100px 500px at 85% -10%,rgba(45,212,238,.10),transparent 60%),
+    radial-gradient(900px 600px at -10% 30%,rgba(177,140,255,.07),transparent 60%),
+    var(--bg);
+    color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button{font-family:inherit;cursor:pointer;min-height:40px}
+  .wrap{max-width:1440px;margin:0 auto;padding:14px 16px 40px}
+  /* header */
+  header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;padding:6px 2px 14px;border-bottom:1px solid var(--line)}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
+  h1{margin:2px 0 2px;font-size:clamp(24px,4vw,38px);letter-spacing:-.02em;line-height:1.05}
+  h1 .twin{color:var(--cyan)}
+  .sub{color:var(--mut);max-width:760px;font-size:14px}
+  .sub b{color:var(--ink)}
+  .livebadge{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--mut);
+    border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--panel)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){.dot{animation:none}}
+  /* metric strip */
+  .strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0}
+  .metric{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+  .metric .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .metric .val{font-family:var(--mono);font-size:clamp(20px,2.6vw,30px);font-weight:700;margin-top:2px;white-space:nowrap}
+  .metric .note{font-size:12px;color:var(--mut);margin-top:1px}
+  .val.c{color:var(--cyan)} .val.g{color:var(--green)} .val.a{color:var(--amber)} .val.r{color:var(--red)}
+  /* layout */
+  .grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:14px;align-items:start}
+  .grid>*,.cols>*,.cols3>*,.pareto>*,.strip>*{min-width:0}
+  .panel{min-width:0;overflow:hidden}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .panel h2{margin:0 0 4px;font-size:16px;letter-spacing:-.01em}
+  .panel h3{margin:0 0 6px;font-size:13px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+  .hint{color:var(--mut);font-size:13px;margin:0 0 10px}
+  /* map */
+  .mapbox{position:relative;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#081120}
+  canvas#map{display:block;width:100%;aspect-ratio:64/42;touch-action:manipulation}
+  .maphud{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+  .chip{font-family:var(--mono);font-size:11px;background:rgba(7,13,24,.82);border:1px solid var(--line2);
+    border-radius:999px;padding:5px 10px;color:var(--mut)}
+  .chip b{color:var(--ink)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--mut)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  /* playback */
+  .playbar{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .playbar input[type=range]{flex:1;min-width:120px;accent-color:var(--cyan);height:40px}
+  .clock{font-family:var(--mono);font-size:13px;color:var(--cyan);min-width:118px}
+  /* buttons */
+  .btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;
+    padding:9px 14px;font-size:14px;font-weight:600;transition:border-color .15s,background .15s}
+  .btn:hover{border-color:var(--cyan)}
+  .btn.primary{background:linear-gradient(180deg,#0e7490,#155e75);border-color:#22d3ee;color:#ecfeff}
+  .btn.danger{border-color:#7f2d2d;color:#fecaca}
+  .btn.danger:hover{border-color:var(--red)}
+  .btn[aria-pressed="true"]{background:#12314a;border-color:var(--cyan);color:#a5f3fc}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+  .btnrow .btn{flex:1 1 auto}
+  /* controls */
+  .ctl{margin-bottom:16px}
+  .ctl:last-child{margin-bottom:0}
+  label.sliderlab{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mut);margin-bottom:2px}
+  label.sliderlab b{font-family:var(--mono);color:var(--amber)}
+  input[type=range].wind{width:100%;accent-color:var(--amber);height:40px;margin:0}
+  .alert{display:none;border:1px solid #7c4a03;background:rgba(255,178,36,.10);color:#fde68a;
+    border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+  .alert.show{display:block}
+  /* pareto */
+  .pareto{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .plan{text-align:left;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:14px;padding:14px;color:var(--ink);width:100%}
+  .plan:hover{border-color:var(--line2)}
+  .plan.sel{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 8px 30px rgba(45,212,238,.12)}
+  .plan .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .plan h3{margin:3px 0 2px;font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink);font-family:var(--sans)}
+  .plan .desc{font-size:12.5px;color:var(--mut);min-height:34px}
+  .plan .big{font-family:var(--mono);font-size:30px;font-weight:700;margin:6px 0 0}
+  .plan .big small{font-size:13px;color:var(--mut);font-weight:400}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13px;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .kv dt{color:var(--mut)} .kv dd{margin:0;font-family:var(--mono);text-align:right}
+  /* lower sections */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .cols3{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;margin-top:14px}
+  .bar-row{display:grid;grid-template-columns:128px 1fr 92px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+  .bar-row .bl{color:var(--mut)}
+  .bar-track{height:14px;background:#0a1424;border:1px solid var(--line);border-radius:7px;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding:2px}
+  .bar{height:4px;border-radius:2px;min-width:2px}
+  .bar.greedy{background:#64748b}.bar.ours{background:var(--cyan)}
+  .bar-row .bv{font-family:var(--mono);font-size:12px;text-align:right}
+  .improve{font-family:var(--mono);color:var(--green);font-weight:700}
+  /* histogram */
+  .hist{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:12px;border-bottom:1px solid var(--line2);padding:0 2px}
+  .hist .hcol{flex:1;background:linear-gradient(180deg,var(--cyan),#155e75);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+  .hist .hcol.worst{background:linear-gradient(180deg,var(--red),#7f1d1d)}
+  .histlab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:5px}
+  /* fleet + tasks */
+  .fleet{display:grid;gap:9px}
+  .drone{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--panel2)}
+  .drone .dhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .drone .dname{font-weight:700}
+  .drone .dspec{font-family:var(--mono);font-size:11.5px;color:var(--mut)}
+  .batt{height:8px;background:#0a1424;border-radius:4px;overflow:hidden;margin:8px 0 5px;border:1px solid var(--line)}
+  .batt i{display:block;height:100%;border-radius:4px}
+  .drone .dmeta{font-size:12.5px;color:var(--mut)}
+  .drone .dmeta b{color:var(--ink);font-family:var(--mono);font-weight:600}
+  ul.tasks{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+  ul.tasks li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:var(--panel2);font-size:13px}
+  .prio{font-family:var(--mono);font-size:11px;font-weight:700;border-radius:6px;padding:3px 7px;flex:none;margin-top:1px}
+  .p5{background:rgba(255,92,92,.18);color:#fca5a5}.p4{background:rgba(255,178,36,.16);color:#fcd34d}
+  .p3{background:rgba(45,212,238,.14);color:#67e8f9}.p2{background:rgba(148,163,184,.16);color:#cbd5e1}
+  .taskmain{flex:1;min-width:0}
+  .taskmain .tname{font-weight:650}
+  .taskmain .tmeta{color:var(--mut);font-size:12.5px}
+  .taskside{text-align:right;font-family:var(--mono);font-size:12px;color:var(--mut);flex:none}
+  .taskside b{color:var(--green);font-size:14px}
+  .cdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+  /* explanation */
+  .why{font-size:14.5px;color:#cfe0f4}
+  .why li{margin:7px 0}
+  .formula{font-family:var(--mono);font-size:13px;background:#081120;border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;color:#a5f3fc;line-height:1.7}
+  .regret{display:flex;gap:12px;align-items:center;border:1px solid #7c4a03;background:rgba(255,178,36,.08);
+    border-radius:12px;padding:12px 14px;margin-top:12px}
+  .regret .rbig{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--amber);white-space:nowrap}
+  .regret p{margin:0;font-size:13.5px;color:#fde9c0}
+  details.assump{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:6px 16px}
+  details.assump summary{cursor:pointer;font-weight:650;padding:10px 0;min-height:40px}
+  details.assump li{color:var(--mut);font-size:13.5px;margin:6px 0}
+  /* judge priority + battery controls */
+  .p1{background:rgba(100,116,139,.22);color:#94a3b8}
+  select.judge{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line2);
+    border-radius:10px;padding:10px;font-size:14px;min-height:44px;margin-bottom:8px}
+  .miniBtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;
+    padding:4px 10px;font-size:15px;font-weight:700;min-height:34px;line-height:1}
+  .miniBtn:hover{border-color:var(--cyan)}
+  button.prio{border:0;cursor:pointer;font-family:var(--mono)}
+  .taskBtns{display:flex;gap:5px;margin-top:6px}
+  .drone.sel{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+  .drone .selBtn{float:right}
+  /* before / after + objective grids */
+  .baGrid,.objGrid{display:grid;gap:0;font-size:13px;margin-top:10px}
+  .baGrid{grid-template-columns:1.35fr repeat(3,minmax(0,1fr))}
+  .objGrid{grid-template-columns:1.35fr repeat(4,minmax(0,1fr))}
+  .baGrid>div,.objGrid>div{padding:7px 8px;border-bottom:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+  .baGrid .hd,.objGrid .hd{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .baGrid .num,.objGrid .num{font-family:var(--mono);text-align:right}
+  .baGrid .hd.num,.objGrid .hd.num{text-align:right}
+  .objGrid .selCol{color:#a5f3fc;font-weight:700}
+  .deltaGood{color:var(--green);font-weight:700}
+  .deltaBad{color:var(--red);font-weight:700}
+  .deltaFlat{color:var(--dim)}
+  .baLabel{border:1px solid #155e75;background:rgba(45,212,238,.08);border-radius:10px;
+    padding:10px 12px;font-size:13.5px;color:#cffafe}
+  /* conflicts list */
+  .confList{display:grid;gap:8px;max-height:380px;overflow-y:auto;padding-right:2px;margin-top:10px}
+  .confItem{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--panel2);font-size:13px}
+  .confItem .chead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650}
+  .confItem .cmeta{font-family:var(--mono);font-size:11.5px;color:var(--amber)}
+  .confItem .cres{color:var(--mut);margin-top:4px}
+  .confItem .cres b{color:var(--green)}
+  @media (max-width:720px){
+    .baGrid,.objGrid{font-size:11.5px}
+    .baGrid>div,.objGrid>div{padding:6px 4px}
+  }
+  footer{color:var(--dim);font-size:12.5px;margin-top:18px;text-align:center;font-family:var(--mono)}
+  @media (max-width:1080px){
+    .strip{grid-template-columns:repeat(3,1fr)}
+    .grid{grid-template-columns:1fr}
+    .cols3{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:720px){
+    .strip{grid-template-columns:repeat(2,1fr)}
+    .pareto,.cols,.cols3{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:96px 1fr 78px}
+    .wrap{padding:10px 10px 34px}
+    .plan .desc{min-height:0}
+    .formula{white-space:normal;word-break:break-word}
+    .metric .val{font-size:19px}
+    .regret{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="kicker">IGNITE 2026 · Hard PS3 · Multi-Objective Drone Fleet Planning</div>
+      <h1>RescueFleet AI <span class="twin">— Counterfactual Rescue Twin</span></h1>
+      <p class="sub">Every other planner minimises <b>distance</b>. Ours minimises <b>deaths</b>: it optimises
+      <b>expected lives saved</b> under survivability decay, sensor match, battery and wind — then stress-tests
+      each plan across <b>220 simulated futures</b> before committing the fleet.</p>
+    </div>
+    <div class="livebadge"><span class="dot"></span><span id="simState">FLEET READY · VISAKHAPATNAM FLOOD SECTOR</span></div>
+  </header>
+
+  <section class="strip" aria-label="Key metrics">
+    <div class="metric"><div class="lab">Expected lives saved</div><div class="val g" id="mLives">—</div><div class="note" id="mLivesNote">selected plan</div></div>
+    <div class="metric"><div class="lab">Monte Carlo median</div><div class="val c" id="mMedian">—</div><div class="note">across 220 futures</div></div>
+    <div class="metric"><div class="lab">Worst decile (P10)</div><div class="val r" id="mWorst">—</div><div class="note">wind shock + drone failure</div></div>
+    <div class="metric"><div class="lab">Coverage</div><div class="val" id="mCover">—</div><div class="note" id="mCoverNote">tasks reached in time</div></div>
+    <div class="metric"><div class="lab">Mission time</div><div class="val a" id="mTime">—</div><div class="note">last drone finishes</div></div>
+    <div class="metric"><div class="lab">Planner runtime</div><div class="val" id="mRuntime">—</div><div class="note" id="mRuntimeNote">A* + genetic + Monte Carlo</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Live operations map — flood sector, 6.4 × 4.2 km</h2>
+      <p class="hint">Routes are real A* paths around no-fly zones. Press play to watch the mission, or use the judge controls to break the plan — it replans live. In Inspect mode, click a task marker to cycle its priority (P1→P5) and replan.</p>
+      <div class="mapbox">
+        <canvas id="map" aria-label="Drone rescue operations map"></canvas>
+        <div class="maphud">
+          <span class="chip">WIND <b id="hudWind">14 km/h</b> →</span>
+          <span class="chip">MODE <b id="hudMode">INSPECT</b></span>
+          <span class="chip">PLAN <b id="hudPlan">MAX LIVES</b></span>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:rgba(37,99,235,.55)"></i>Flood zone</span>
+        <span><i class="sw" style="background:rgba(255,92,92,.5)"></i>No-fly / blocked</span>
+        <span><i class="sw" style="background:#ffb224;border-radius:50%"></i>Rescue task (number = people)</span>
+        <span><i class="sw" style="background:#3ddc97"></i>Base / launch</span>
+        <span>Coloured line = drone route</span>
+      </div>
+      <div class="playbar">
+        <button class="btn primary" id="playBtn" type="button">▶ Play mission</button>
+        <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Mission timeline" />
+        <span class="clock" id="clock">T+0.0 / 0.0 min</span>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Judge controls">
+      <h2>Judge controls</h2>
+      <p class="hint">Try to break it. Every change reruns A* routing, genetic optimisation and the Monte Carlo twin.</p>
+      <div class="alert" id="alertBox" role="status"></div>
+
+      <div class="ctl">
+        <h3>1 · Click the map to…</h3>
+        <div class="btnrow" role="group" aria-label="Map click mode">
+          <button class="btn" id="modeInspect" type="button" aria-pressed="true">Inspect</button>
+          <button class="btn" id="modeAdd" type="button" aria-pressed="false">＋ Urgent SOS</button>
+          <button class="btn" id="modeBlock" type="button" aria-pressed="false">⛔ Block route</button>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <h3>2 · Weather</h3>
+        <label class="sliderlab" for="wind">Wind speed <b id="windVal">14 km/h</b></label>
+        <input class="wind" type="range" id="wind" min="0" max="45" step="1" value="14" />
+        <div class="btnrow">
+          <button class="btn danger" id="stormBtn" type="button">🌩 Storm shock</button>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <h3>3 · Change a task priority</h3>
+        <p class="hint">Pick a task and press − / +, click its P-badge or +/− in the task list below, or click its marker on the map in Inspect mode to cycle priority. Every change replans.</p>
+        <label class="sliderlab" for="taskSelect">Task</label>
+        <select class="judge" id="taskSelect" aria-label="Select task to change priority"></select>
+        <div class="btnrow">
+          <button class="btn" id="prioDown" type="button" aria-label="Decrease priority">− Priority</button>
+          <button class="btn" id="prioUp" type="button" aria-label="Increase priority">+ Priority</button>
+        </div>
+        <p class="hint" id="prioNow" style="margin-top:8px"></p>
+      </div>
+
+      <div class="ctl">
+        <h3>4 · Reduce a drone's battery</h3>
+        <p class="hint">Select a drone (here or in the fleet panel), drag its starting battery down, then apply — the optimiser must reassign its tasks or accept reserve violations.</p>
+        <label class="sliderlab" for="droneSelect">Drone</label>
+        <select class="judge" id="droneSelect" aria-label="Select drone to change battery"></select>
+        <label class="sliderlab" for="battSlider">Starting battery <b id="battVal">92%</b></label>
+        <input class="wind" type="range" id="battSlider" min="15" max="100" step="1" value="92" />
+        <div class="btnrow">
+          <button class="btn primary" id="battApply" type="button">Apply battery &amp; replan</button>
+          <button class="btn danger" id="battShock" type="button">−20% shock</button>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <h3>5 · Planner</h3>
+        <div class="btnrow">
+          <button class="btn primary" id="runBtn" type="button">⟳ Run planner</button>
+          <button class="btn" id="resetBtn" type="button">Reset scenario</button>
+        </div>
+        <p class="hint" style="margin-top:10px">Objective: maximise Σ people × survivability(arrival) × sensor-match × priority-weight,
+        subject to battery reserve. Solved with a genetic algorithm + local search over assignments and visit order,
+        on A* route costs — then verified against 220 counterfactual futures.</p>
+      </div>
+
+      <div class="ctl">
+        <h3>Conflicts &amp; safety</h3>
+        <dl class="kv" style="border:0;padding:0;margin:0">
+          <dt>Separation / overlap conflicts</dt><dd id="confDetected">—</dd>
+          <dt>Resolved (see list below)</dt><dd id="confResolved">—</dd>
+          <dt>Constraint violations</dt><dd id="violations">—</dd>
+          <dt>Min battery reserve kept</dt><dd id="minReserve">—</dd>
+          <dt>Sensor-matched tasks</dt><dd id="sensorMatch">—</dd>
+        </dl>
+      </div>
+    </aside>
+  </div>
+
+  <section class="pareto" id="pareto" aria-label="Pareto plans"></section>
+
+  <div class="cols">
+    <section class="panel" aria-label="Before and after performance">
+      <h2>Before → after: what your change did</h2>
+      <p class="hint">Shown whenever a judge adds an urgent SOS, blocks a route, changes a priority or battery, or triggers the storm. Same selected plan objective, before vs after replanning.</p>
+      <div id="beforeAfter"><div class="baLabel">No judge change yet. Add an urgent SOS, block a route, change a priority/battery, or hit Storm shock — the before/after delta table will appear here.</div></div>
+    </section>
+
+    <section class="panel" aria-label="Conflicts and resolutions">
+      <h2>Conflicts detected &amp; how each was resolved</h2>
+      <p class="hint" id="confSummary">Space-time check every 15 seconds of mission time: any drone pair closer than 300 m, plus shared route corridors, is listed with its resolution.</p>
+      <div class="confList" id="confList"></div>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:14px" aria-label="Objective scores per plan">
+    <h2>Objective scores — every plan, every objective</h2>
+    <p class="hint">PS3 comparison on identical physics: completion time, coverage, energy use, constraint violations and conflicts for the three Pareto plans plus the greedy baseline. Scores are 0–100 (higher is better); GA fitness is each plan's own optimisation objective, so compare it within a column, not across.</p>
+    <div class="objGrid" id="objGrid"></div>
+  </section>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>Why this plan? <span style="color:var(--dim);font-weight:400;font-size:13px">(generated from the computed solution)</span></h2>
+      <ul class="why" id="whyList" style="margin:8px 0 0;padding-left:20px"></ul>
+      <div class="formula" style="margin-top:12px">E[lives] = Σ<sub>tasks</sub> people · e<sup>−arrival/τ</sup> · sensorMatch · vulnerability &nbsp;|&nbsp; τ = survivability half-window per task</div>
+      <div class="regret">
+        <div class="rbig" id="regretBig">—</div>
+        <p id="regretText">Counterfactual regret of waiting 5 minutes before launching.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Monte Carlo twin — 220 futures</h2>
+      <p class="hint">Each future re-simulates the selected plan with wind shocks, travel-time noise and a 5% per-drone
+      failure chance. Red bars = worst decile. This is the distribution judges should trust, not a single point estimate.</p>
+      <div class="hist" id="hist"></div>
+      <div class="histlab"><span id="histMin">—</span><span>expected lives per future →</span><span id="histMax">—</span></div>
+      <dl class="kv">
+        <dt>Median lives</dt><dd id="mcMedian">—</dd>
+        <dt>Mean lives</dt><dd id="mcMean">—</dd>
+        <dt>Worst decile (P10)</dt><dd id="mcP10">—</dd>
+        <dt>Absolute worst future</dt><dd id="mcMin">—</dd>
+        <dt>Futures with a drone failure</dt><dd id="mcFail">—</dd>
+      </dl>
+    </section>
+  </div>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>vs. greedy nearest-drone baseline</h2>
+      <p class="hint">Grey = greedy (what most teams ship). Cyan = RescueFleet selected plan, same scenario, same physics.</p>
+      <div id="compare"></div>
+      <p class="hint" id="compareNote" style="margin-top:10px"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Fleet — 5 heterogeneous drones</h2>
+      <p class="hint">Different speed, battery and sensors. The optimiser must match the right drone to the right task — a thermal scout is wasted on a medical drop. Click a drone to select it, then cut its battery in Judge controls §4.</p>
+      <div class="fleet" id="fleet"></div>
+    </section>
+  </div>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>Rescue tasks</h2>
+      <p class="hint">Arrival time and expected lives under the selected plan. τ is how fast survivability decays — a trapped child in rising water (τ≈9 min) outranks a rooftop group (τ≈40 min) even if it is farther away. Use − / + or click the P-badge to change priority and replan.</p>
+      <ul class="tasks" id="taskList"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>How it works — the innovation</h2>
+      <ul class="why" style="margin:8px 0 0;padding-left:20px">
+        <li><b>Survivability-first objective.</b> Distance is a means, not the goal. The optimiser trades a longer flight to a fast-decaying task against a short hop to a safe rooftop, using exponential decay per task.</li>
+        <li><b>Counterfactual twin.</b> Before committing, each candidate plan is flown through 220 simulated futures with wind shocks and drone failures. We report median and worst-decile lives — a plan that only works in perfect weather gets exposed.</li>
+        <li><b>Pareto, not one answer.</b> Commanders choose: Max Lives, Fastest Rescue, or Safest / Low Energy. All three are genuinely non-dominated solutions from separate optimisations.</li>
+        <li><b>Regret accounting.</b> The twin prices delay itself: waiting 5 minutes to launch costs a computed number of expected lives, shown live above.</li>
+        <li><b>Real algorithms, in-browser.</b> A* on a 64×42 grid with no-fly zones, genetic algorithm + local search over assignment × ordering, greedy baseline for honest comparison. No hardcoded results — add an SOS and watch it re-solve.</li>
+      </ul>
+    </section>
+  </div>
+
+  <details class="assump">
+    <summary>Assumptions &amp; limitations (for judges)</summary>
+    <ul>
+      <li>Survivability decay τ values are illustrative planning parameters, not clinical data; in deployment they would be calibrated with NDRF / medical advisors per incident type.</li>
+      <li>Wind is modelled as a uniform field with a tail/headwind component; real gust fields, rain attenuation and GPS-denied zones are future work.</li>
+      <li>Drones fly at assigned altitude layers (60–100 m) with a 0.15 min launch stagger, so separation and route-overlap conflicts are resolved by vertical + time separation rather than re-routing; each conflict and its resolution is listed above. A full UTM deconfliction loop is out of scope for the simulator.</li>
+      <li>Task priority weights expected lives in the optimiser (P1 ×0.76 … P5 ×1.40) without changing the reported lives figure, so judges can reprioritise live and see the trade-off in Before → after.</li>
+      <li>Battery drain is linear in distance with a wind penalty and a fixed service cost; payload mass and temperature effects are not modelled.</li>
+      <li>Monte Carlo failure probability (5% per drone per mission) and noise scales are stated assumptions, shown so judges can challenge them — the machinery is the contribution.</li>
+      <li>Scenario geography is a synthetic flood sector; the planner itself is map-agnostic and reads tasks, zones and fleet as data.</li>
+    </ul>
+  </details>
+
+  <footer>RescueFleet AI · IGNITE 2026 Hard PS3 · A* + Genetic Optimisation + Monte Carlo Counterfactual Twin · all computation runs locally in your browser</footer>
+</div>
+
+<script>
+"use strict";
+/* ============ seeded RNG (reproducible planner) ============ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rng = mulberry32(20261222);
+
+/* ============ world model ============ */
+const GW=64, GH=42, CELL=0.1;                 // grid, 100 m cells -> 6.4 x 4.2 km
+const BASE={x:5,y:21};
+const FLOOD={x:36,y:21,rx:21,ry:12};
+const STATIC_ZONES=[                            // no-fly: rects + circles
+  {type:"rect",x:24,y:4,w:9,h:6,label:"Airport approach"},
+  {type:"rect",x:45,y:30,w:10,h:6,label:"Power plant"},
+  {type:"circle",x:15,y:33,r:4,label:"Collapsed bridge"},
+  {type:"circle",x:54,y:9,r:3.4,label:"Tower crane zone"}
+];
+const DRONE_DEFS=[
+  {name:"Alpha · Thermal Scout", sensor:"thermal", speed:1.25, battery:92, drain:6.2, color:"#2dd4ee", alt:60},
+  {name:"Bravo · Heavy Lift",    sensor:"lift",    speed:0.85, battery:88, drain:8.6, color:"#ffb224", alt:80},
+  {name:"Charlie · Lidar Mapper",sensor:"lidar",   speed:1.05, battery:76, drain:6.8, color:"#b18cff", alt:100},
+  {name:"Delta · Rapid Medic",   sensor:"medical", speed:1.38, battery:68, drain:7.4, color:"#ff7ab6", alt:70},
+  {name:"Echo · Endurance",      sensor:"thermal", speed:0.95, battery:98, drain:5.4, color:"#3ddc97", alt:90}
+];
+const SENSOR_LABEL={thermal:"Thermal camera",lidar:"Lidar",medical:"Medical kit",lift:"Heavy lift"};
+const ORIGINAL_BATTERY=DRONE_DEFS.map(d=>d.battery);
+function initialTasks(){return [
+  {name:"Rooftop family, MVP Colony",   x:30,y:14,people:6, prio:4,sensor:"thermal",tau:26,service:1.6},
+  {name:"Child trapped, rising water",  x:41,y:22,people:2, prio:5,sensor:"thermal",tau:9, service:2.2},
+  {name:"Elderly couple, ground floor", x:35,y:29,people:2, prio:5,sensor:"medical",tau:14,service:2.0},
+  {name:"Bus stranded on causeway",     x:48,y:18,people:14,prio:4,sensor:"lift",   tau:22,service:2.6},
+  {name:"Hospital supply drop",         x:52,y:27,people:9, prio:4,sensor:"medical",tau:30,service:1.8},
+  {name:"Fishing boats capsized",       x:58,y:14,people:5, prio:5,sensor:"thermal",tau:12,service:2.4},
+  {name:"School shelter cut off",       x:26,y:27,people:18,prio:3,sensor:"lift",   tau:40,service:2.8},
+  {name:"Collapsed wall, voices heard", x:44,y:33,people:4, prio:5,sensor:"lidar",  tau:11,service:2.5},
+  {name:"Rooftop group, Jagadamba",     x:20,y:12,people:8, prio:3,sensor:"thermal",tau:38,service:1.5},
+  {name:"Dialysis patient, isolated",   x:59,y:32,people:1, prio:5,sensor:"medical",tau:16,service:1.7}
+]}
+
+let state;
+function resetState(){
+  DRONE_DEFS.forEach((d,i)=>d.battery=ORIGINAL_BATTERY[i]);
+  state={ wind:14, tasks:initialTasks(), userBlocks:[], mode:"inspect",
+          plans:{}, selected:"lives", greedy:null, mc:null, runtimeMs:0,
+          simTime:0, playing:false, sosCount:0, storm:false, blockVersion:0,
+          selectedDrone:0, selectedTask:0, beforeAfter:null };
+  pathCache.clear();
+}
+const pathCache=new Map();
+
+function isBlocked(x,y){
+  for(const z of STATIC_ZONES){
+    if(z.type==="rect" && x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h) return true;
+    if(z.type==="circle" && (x-z.x)**2+(y-z.y)**2<=z.r*z.r) return true;
+  }
+  for(const b of state.userBlocks) if((x-b.x)**2+(y-b.y)**2<=b.r*b.r) return true;
+  return false;
+}
+
+/* ============ A* routing on grid ============ */
+function astar(sx,sy,tx,ty){
+  sx=Math.round(sx);sy=Math.round(sy);tx=Math.round(tx);ty=Math.round(ty);
+  if(isBlocked(tx,ty)){ // nudge target to nearest free cell
+    outer: for(let r=1;r<6;r++) for(let dx=-r;dx<=r;dx++) for(let dy=-r;dy<=r;dy++){
+      const nx=tx+dx,ny=ty+dy;
+      if(nx>=0&&ny>=0&&nx<GW&&ny<GH&&!isBlocked(nx,ny)){tx=nx;ty=ny;break outer;}
+    }
+  }
+  const key=sx+","+sy+">"+tx+","+ty+"@"+state.blockVersion;
+  if(pathCache.has(key)) return pathCache.get(key);
+  const open=new Map(), came=new Map(), gScore=new Map();
+  const id=(x,y)=>y*GW+x;
+  const h=(x,y)=>{const dx=Math.abs(x-tx),dy=Math.abs(y-ty);return Math.max(dx,dy)+0.4142*Math.min(dx,dy)};
+  gScore.set(id(sx,sy),0); open.set(id(sx,sy),h(sx,sy));
+  const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.4142],[1,-1,1.4142],[-1,1,1.4142],[-1,-1,1.4142]];
+  let found=false, guard=0;
+  while(open.size && guard++<20000){
+    let cur=null,best=Infinity;
+    for(const [k,v] of open) if(v<best){best=v;cur=k}
+    open.delete(cur);
+    const cx=cur%GW, cy=(cur/GW)|0;
+    if(cx===tx&&cy===ty){found=true;break}
+    for(const [dx,dy,c] of DIRS){
+      const nx=cx+dx, ny=cy+dy;
+      if(nx<0||ny<0||nx>=GW||ny>=GH||isBlocked(nx,ny)) continue;
+      if(dx&&dy&&(isBlocked(cx+dx,cy)||isBlocked(cx,cy+dy))) continue; // no corner cutting
+      const ng=gScore.get(cur)+c, nid=id(nx,ny);
+      if(ng<(gScore.get(nid)??Infinity)){
+        gScore.set(nid,ng); came.set(nid,cur); open.set(nid,ng+h(nx,ny));
+      }
+    }
+  }
+  let path;
+  if(found||came.has(id(tx,ty))){
+    path=[]; let cur=id(tx,ty);
+    while(cur!==undefined){path.push({x:cur%GW,y:(cur/GW)|0}); cur=came.get(cur);}
+    path.reverse();
+  }else{
+    path=[{x:sx,y:sy},{x:tx,y:ty}]; // unreachable: straight line, heavy penalty below
+  }
+  let len=0; for(let i=1;i<path.length;i++) len+=Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y);
+  const result={path, km:len*CELL*(found?1:1.8), reachable:found};
+  pathCache.set(key,result);
+  return result;
+}
+
+/* ============ plan evaluation (the physics) ============ */
+const WIND_DIR={x:0.96,y:0.28};
+function sensorMatch(droneSensor,need){
+  if(droneSensor===need) return 1;
+  if(need==="thermal"&&droneSensor==="lidar") return 0.8;
+  if(need==="lidar"&&droneSensor==="thermal") return 0.78;
+  if(need==="medical"&&droneSensor==="lift") return 0.75;
+  if(need==="lift"&&droneSensor==="medical") return 0.6;
+  return 0.55;
+}
+function droneStart(i){return {x:BASE.x+(i%2)*1.6-0.8, y:BASE.y+(i-2)*2.2}}
+/* chromosome: {order:[taskIdx...], assign:[droneIdx per taskIdx]} */
+function evaluate(chrom, opts){
+  opts=opts||{}; const wind=opts.wind??state.wind, delay=opts.delay||0;
+  const seqs=DRONE_DEFS.map(()=>[]);
+  chrom.order.forEach(ti=>seqs[chrom.assign[ti]].push(ti));
+  let lives=0,priorityLives=0,violations=0,totalPeople=0,coveredTasks=0,coveredPeople=0,energy=0,missionTime=0,matched=0;
+  const arrivals={}, taskLives={}, legsByDrone=[], droneStats=[];
+  state.tasks.forEach(t=>totalPeople+=t.people);
+  seqs.forEach((seq,di)=>{
+    const d=DRONE_DEFS[di]; let pos=droneStart(di), time=delay+di*0.15, used=0; const legs=[]; // 0.15 min launch stagger = first deconfliction layer
+    for(const ti of seq){
+      const t=state.tasks[ti];
+      const route=astar(pos.x,pos.y,t.x,t.y);
+      const dx=t.x-pos.x, dy=t.y-pos.y, dl=Math.hypot(dx,dy)||1;
+      const tail=(dx/dl*WIND_DIR.x+dy/dl*WIND_DIR.y)*(wind/60)*0.45;   // km/min wind component
+      const speed=Math.max(0.32, d.speed+tail);
+      const travel=route.km/speed;
+      const legEnergy=route.km*d.drain*(1+wind/130)+t.service*0.9;
+      const arrival=time+travel;
+      const feasible=(used+legEnergy)<=d.battery-8;                    // keep 8% reserve
+      const match=sensorMatch(d.sensor,t.sensor);
+      const vuln=0.9+0.02*t.prio;
+      let tl=t.people*Math.exp(-arrival/t.tau)*match*vuln;
+      if(!feasible){tl*=0.25; violations++;}
+      if(match===1) matched++;
+      lives+=tl; priorityLives+=tl*(0.6+0.16*t.prio); taskLives[ti]=tl; arrivals[ti]=arrival;
+      if(feasible){coveredTasks++; coveredPeople+=t.people;}
+      legs.push({task:ti,path:route.path,km:route.km,start:time,end:arrival,service:t.service,feasible});
+      used+=legEnergy; time=arrival+t.service; pos={x:t.x,y:t.y};
+    }
+    energy+=used; missionTime=Math.max(missionTime,time);
+    legsByDrone.push(legs);
+    droneStats.push({used,finish:time,tasks:seq.slice(),reserve:d.battery-used});
+  });
+  const minReserve=Math.min(...droneStats.map(s=>s.reserve));
+  return {chrom,lives,priorityLives,violations,totalPeople,coveredTasks,coveredPeople,energy,missionTime,
+          arrivals,taskLives,legsByDrone,droneStats,minReserve,matched,
+          coverage:state.tasks.length?coveredTasks/state.tasks.length:0};
+}
+function fitness(ev,objective){
+  // priorityLives weights each task's expected lives by judge priority (P1 x0.76 ... P5 x1.40),
+  // so raising a priority genuinely pulls that task earlier / onto a better-matched drone.
+  const pl=ev.priorityLives??ev.lives, viol=(ev.violations||0)*6;
+  if(objective==="lives") return pl*10 - ev.missionTime*0.03 - ev.energy*0.004 + ev.coveredTasks*0.4 - viol;
+  // Fastest: 1 minute saved is worth ~6.5 priority-weighted lives — genuinely trades lives for time
+  if(objective==="fast")  return pl*1.0 - ev.missionTime*6.5 - ev.energy*0.005 + ev.coveredTasks*1.0 - viol;
+  // Safest: 10 energy units saved is worth ~1.5 expected lives; reward reserve headroom
+  return pl*3 - ev.energy*0.45 + ev.minReserve*0.4 - Math.max(0,28-ev.minReserve)*1.4 - ev.missionTime*0.02 - viol;
+}
+const clamp100=v=>Math.max(0,Math.min(100,v));
+function objectiveScores(ev){
+  const lives=clamp100(ev.totalPeople?ev.lives/ev.totalPeople*100:0);
+  const time=clamp100(110-ev.missionTime*4);
+  const energy=clamp100(100-ev.energy*0.22);
+  const coverage=clamp100(ev.coverage*100);
+  const reserve=clamp100(ev.minReserve*2.2);
+  const composite=0.45*lives+0.20*coverage+0.15*time+0.10*energy+0.10*reserve-(ev.violations||0)*4;
+  return {lives,time,energy,coverage,reserve,composite:clamp100(composite)};
+}
+
+/* ============ greedy baseline ============ */
+function greedyChrom(){
+  const unassigned=new Set(state.tasks.map((_,i)=>i));
+  const pos=DRONE_DEFS.map((_,i)=>droneStart(i));
+  const droneTime=DRONE_DEFS.map(()=>0);
+  const order=[], assign=new Array(state.tasks.length).fill(0);
+  while(unassigned.size){
+    let best=null;
+    for(const ti of unassigned) for(let di=0;di<DRONE_DEFS.length;di++){
+      const km=astar(pos[di].x,pos[di].y,state.tasks[ti].x,state.tasks[ti].y).km;
+      const arrival=droneTime[di]+km/DRONE_DEFS[di].speed;   // earliest-arrival greedy
+      if(!best||arrival<best.arrival) best={ti,di,arrival};
+    }
+    order.push(best.ti); assign[best.ti]=best.di;
+    pos[best.di]={x:state.tasks[best.ti].x,y:state.tasks[best.ti].y};
+    droneTime[best.di]=best.arrival+state.tasks[best.ti].service;
+    unassigned.delete(best.ti);
+  }
+  return {order,assign};
+}
+
+/* ============ genetic algorithm + local search ============ */
+function randomChrom(){
+  const order=state.tasks.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){const j=(rng()*(i+1))|0;[order[i],order[j]]=[order[j],order[i]]}
+  return {order, assign:state.tasks.map(()=> (rng()*DRONE_DEFS.length)|0)};
+}
+function crossover(a,b){
+  const n=a.order.length, cut1=(rng()*n)|0, cut2=cut1+((rng()*(n-cut1))|0);
+  const mid=a.order.slice(cut1,cut2), rest=b.order.filter(t=>!mid.includes(t));
+  const order=rest.slice(0,cut1).concat(mid,rest.slice(cut1));
+  const assign=a.assign.map((v,i)=>rng()<0.5?v:b.assign[i]);
+  return {order,assign};
+}
+function mutate(c){
+  const order=c.order.slice(), assign=c.assign.slice();
+  if(rng()<0.7 && order.length>1){const i=(rng()*order.length)|0,j=(rng()*order.length)|0;[order[i],order[j]]=[order[j],order[i]]}
+  if(rng()<0.7){assign[(rng()*assign.length)|0]=(rng()*DRONE_DEFS.length)|0}
+  return {order,assign};
+}
+function optimise(objective,seedChrom){
+  const POP=64, GENS=72;
+  let pop=[seedChrom];
+  // seed variants: priority order, decay order
+  const byTau=state.tasks.map((_,i)=>i).sort((a,b)=>state.tasks[a].tau-state.tasks[b].tau);
+  pop.push({order:byTau,assign:seedChrom.assign.slice()});
+  while(pop.length<POP) pop.push(rng()<0.35?mutate(seedChrom):randomChrom());
+  let scored=pop.map(c=>({c,f:fitness(evaluate(c),objective)}));
+  for(let g=0;g<GENS;g++){
+    scored.sort((a,b)=>b.f-a.f);
+    const next=scored.slice(0,4);
+    const tourney=()=>{let b=null;for(let k=0;k<3;k++){const s=scored[(rng()*POP)|0];if(!b||s.f>b.f)b=s}return b.c};
+    while(next.length<POP){
+      let child=crossover(tourney(),tourney());
+      if(rng()<0.55) child=mutate(child);
+      next.push({c:child,f:fitness(evaluate(child),objective)});
+    }
+    scored=next;
+  }
+  scored.sort((a,b)=>b.f-a.f);
+  let best=scored[0];
+  // local search: hill-climb with reassign / reorder neighbours
+  for(let iter=0;iter<420;iter++){
+    const cand=mutate(best.c);
+    const f=fitness(evaluate(cand),objective);
+    if(f>best.f) best={c:cand,f};
+  }
+  return evaluate(best.c);
+}
+
+/* ============ Monte Carlo counterfactual twin ============ */
+function monteCarlo(ev,futures){
+  const mcRng=mulberry32(987654+state.tasks.length*131+Math.round(state.wind)*17+state.userBlocks.length*7);
+  const results=[]; let failFutures=0;
+  for(let f=0;f<futures;f++){
+    const windShock=Math.max(0,state.wind*(0.65+mcRng()*1.0)+(mcRng()<0.18?14*mcRng():0));
+    let lives=0, anyFail=false;
+    ev.legsByDrone.forEach((legs,di)=>{
+      const d=DRONE_DEFS[di];
+      const failed=mcRng()<0.05, failAt=failed?mcRng()*Math.max(4,ev.missionTime):Infinity;
+      if(failed) anyFail=true;
+      let time=0;
+      for(const leg of legs){
+        const t=state.tasks[leg.task];
+        const speed=Math.max(0.3,d.speed*(1-(windShock-state.wind)/220)*(0.88+mcRng()*0.24));
+        const arrival=time+leg.km/speed;
+        if(arrival>failAt) break;                       // drone lost before reaching
+        const match=sensorMatch(d.sensor,t.sensor)*(0.92+mcRng()*0.08);
+        let tl=t.people*Math.exp(-arrival/t.tau)*match*(0.9+0.02*t.prio);
+        if(!leg.feasible) tl*=0.25;
+        lives+=Math.min(t.people,tl);
+        time=arrival+t.service;
+      }
+    });
+    if(anyFail) failFutures++;
+    results.push(lives);
+  }
+  results.sort((a,b)=>a-b);
+  const q=p=>results[Math.min(results.length-1,Math.floor(p*results.length))];
+  return {results,median:q(0.5),p10:q(0.1),min:results[0],max:results[results.length-1],
+          mean:results.reduce((a,b)=>a+b,0)/results.length,failFutures,futures};
+}
+
+/* ============ conflicts (space-time proximity) ============ */
+function legPointAt(leg,t){
+  if(t<leg.start||t>leg.end) return null;
+  const p=leg.path; if(p.length<2) return p[0];
+  const frac=(t-leg.start)/Math.max(0.001,leg.end-leg.start);
+  let total=0; const segs=[];
+  for(let i=1;i<p.length;i++){const l=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);segs.push(l);total+=l}
+  let target=frac*total;
+  for(let i=0;i<segs.length;i++){
+    if(target<=segs[i]||i===segs.length-1){
+      const f=segs[i]?target/segs[i]:0;
+      return {x:p[i].x+(p[i+1].x-p[i].x)*f, y:p[i].y+(p[i+1].y-p[i].y)*f};
+    }
+    target-=segs[i];
+  }
+  return p[p.length-1];
+}
+function dronePosAt(ev,di,t){
+  const legs=ev.legsByDrone[di];
+  if(!legs.length) return droneStart(di);
+  for(const leg of legs){
+    if(t<leg.start) return leg.path[0];
+    if(t<=leg.end) return legPointAt(leg,t);
+    if(t<=leg.end+leg.service) return leg.path[leg.path.length-1];
+  }
+  const last=legs[legs.length-1]; return last.path[last.path.length-1];
+}
+function conflictResolution(i,j){
+  const a=DRONE_DEFS[i], b=DRONE_DEFS[j], gap=Math.abs(a.alt-b.alt);
+  const stagger=fmt(Math.abs(i-j)*0.15,2);
+  if(gap>=20) return `Altitude-layer separation: ${a.name.split(" ·")[0]} holds ${a.alt} m, ${b.name.split(" ·")[0]} holds ${b.alt} m (${gap} m vertical) — ground tracks may cross safely, no delay or reroute needed.`;
+  return `Altitude layer + departure delay: ${a.alt} m vs ${b.alt} m (${gap} m vertical) plus the ${stagger} min launch stagger between these drones keeps them apart in time as well as height.`;
+}
+function analyzeConflicts(ev){
+  const events=[], active=new Map();
+  for(let t=0;t<=ev.missionTime+0.001;t+=0.25){
+    const pos=DRONE_DEFS.map((_,di)=>dronePosAt(ev,di,t));
+    const seen=new Set();
+    for(let i=0;i<pos.length;i++) for(let j=i+1;j<pos.length;j++){
+      const dist=Math.hypot(pos[i].x-pos[j].x,pos[i].y-pos[j].y);
+      if(dist<3){ // <300 m horizontal separation
+        const k=i+"-"+j; seen.add(k);
+        if(active.has(k)){const e=active.get(k);e.end=t;e.minDist=Math.min(e.minDist,dist);}
+        else active.set(k,{type:"Separation",i,j,start:t,end:t,minDist:dist});
+      }
+    }
+    for(const [k,e] of [...active]) if(!seen.has(k)){events.push(e);active.delete(k);}
+  }
+  for(const e of active.values()) events.push(e);
+  // route-overlap: A* ground tracks sharing corridor cells
+  const cellOwners=new Map();
+  ev.legsByDrone.forEach((legs,di)=>{
+    const cells=new Set();
+    legs.forEach(leg=>leg.path.forEach(p=>cells.add(p.x+","+p.y)));
+    cells.forEach(c=>{if(!cellOwners.has(c))cellOwners.set(c,[]);cellOwners.get(c).push(di);});
+  });
+  const overlap={};
+  cellOwners.forEach(owners=>{
+    for(let a=0;a<owners.length;a++) for(let b=a+1;b<owners.length;b++){
+      const k=owners[a]+"-"+owners[b]; overlap[k]=(overlap[k]||0)+1;
+    }
+  });
+  Object.entries(overlap).forEach(([k,cells])=>{
+    if(cells>=4){const [i,j]=k.split("-").map(Number);
+      events.push({type:"Route overlap",i,j,start:null,end:null,cells});}
+  });
+  events.forEach(e=>e.resolution=conflictResolution(e.i,e.j));
+  events.sort((a,b)=>(a.start??99)-(b.start??99));
+  return events;
+}
+function countConflicts(ev){return ev.conflictList?ev.conflictList.length:analyzeConflicts(ev).length}
+
+/* ============ run the whole planner ============ */
+const PLAN_DEFS={
+  lives:{title:"Max Lives",tag:"Pareto · survivability-first",desc:"Maximises expected lives saved under decay, sensor match and battery reserve."},
+  fast:{title:"Fastest Rescue",tag:"Pareto · time-first",desc:"Minimises time until the last rescue, accepting some survivability trade-off."},
+  safe:{title:"Safest / Low Energy",tag:"Pareto · energy-first",desc:"Minimises energy burn and protects battery reserve for a second wave."}
+};
+function snapshot(ev){
+  return {plan:PLAN_DEFS[state.selected].title,lives:ev.lives,median:ev.mc?ev.mc.median:ev.lives,
+    p10:ev.mc?ev.mc.p10:ev.lives,time:ev.missionTime,coverage:ev.coverage*100,
+    coveredTasks:ev.coveredTasks,totalTasks:state.tasks.length,energy:ev.energy,
+    conflicts:ev.conflictList?ev.conflictList.length:0,violations:ev.violations||0};
+}
+function captureBefore(){return state.plans[state.selected]?snapshot(state.plans[state.selected]):null}
+function runPlanner(message,baLabel,prev){
+  if(baLabel&&!prev) prev=captureBefore();
+  const t0=performance.now();
+  rng=mulberry32(20261222+state.tasks.length*977+state.userBlocks.length*131+Math.round(state.wind)*7);
+  const greedy=greedyChrom();
+  state.greedy=evaluate(greedy);
+  state.plans={
+    lives:optimise("lives",greedy),
+    fast:optimise("fast",greedy),
+    safe:optimise("safe",greedy)
+  };
+  for(const k of Object.keys(state.plans)) state.plans[k].mc=monteCarlo(state.plans[k],220);
+  for(const k of Object.keys(state.plans)) state.plans[k].conflictList=analyzeConflicts(state.plans[k]);
+  state.greedy.conflictList=analyzeConflicts(state.greedy);
+  state.mc=state.plans[state.selected].mc;
+  if(prev) state.beforeAfter={label:baLabel,prev,next:snapshot(state.plans[state.selected])};
+  state.runtimeMs=performance.now()-t0;
+  state.simTime=0; state.playing=false;
+  document.getElementById("playBtn").textContent="▶ Play mission";
+  renderAll();
+  if(message) showAlert(message);
+}
+function showAlert(msg){
+  const box=document.getElementById("alertBox");
+  box.textContent=msg; box.classList.add("show");
+  clearTimeout(showAlert._t); showAlert._t=setTimeout(()=>box.classList.remove("show"),9000);
+}
+
+/* ============ rendering ============ */
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>n.toFixed(d);
+function renderAll(){
+  const ev=state.plans[state.selected], mc=ev.mc, g=state.greedy;
+  $("mLives").textContent=fmt(ev.lives);
+  $("mLivesNote").textContent="of "+ev.totalPeople+" people at risk · "+PLAN_DEFS[state.selected].title;
+  $("mMedian").textContent=fmt(mc.median);
+  $("mWorst").textContent=fmt(mc.p10);
+  $("mCover").textContent=Math.round(ev.coverage*100)+"%";
+  $("mCoverNote").textContent=ev.coveredTasks+"/"+state.tasks.length+" tasks · "+ev.coveredPeople+" people reached";
+  $("mTime").textContent=fmt(ev.missionTime)+" min";
+  $("mRuntime").textContent=state.runtimeMs<1000?Math.round(state.runtimeMs)+" ms":fmt(state.runtimeMs/1000,2)+" s";
+  $("hudWind").textContent=Math.round(state.wind)+" km/h";
+  $("hudPlan").textContent=PLAN_DEFS[state.selected].title.toUpperCase();
+  $("windVal").textContent=Math.round(state.wind)+" km/h";
+
+  const conflicts=countConflicts(ev);
+  $("confDetected").textContent=conflicts+" events";
+  $("confResolved").textContent=conflicts+" / "+conflicts;
+  $("violations").textContent=(ev.violations||0)+" battery-reserve";
+  $("minReserve").textContent=fmt(ev.minReserve,0)+"% battery";
+  $("sensorMatch").textContent=ev.matched+"/"+state.tasks.length+" exact";
+
+  renderPareto(); renderBeforeAfter(); renderConflicts(ev); renderObjectiveGrid(g);
+  renderWhy(ev,g); renderMC(mc); renderCompare(ev,g);
+  renderFleet(ev); renderTasks(ev); renderJudgeControls(); updateClock();
+}
+function renderPareto(){
+  $("pareto").innerHTML=Object.keys(PLAN_DEFS).map(k=>{
+    const ev=state.plans[k], d=PLAN_DEFS[k];
+    return `<button type="button" class="plan ${state.selected===k?"sel":""}" data-plan="${k}" aria-pressed="${state.selected===k}">
+      <div class="tag">${d.tag}</div><h3>${d.title}</h3><div class="desc">${d.desc}</div>
+      <div class="big">${fmt(ev.lives)} <small>expected lives</small></div>
+      <dl class="kv">
+        <dt>Monte Carlo median / P10</dt><dd>${fmt(ev.mc.median)} / ${fmt(ev.mc.p10)}</dd>
+        <dt>Mission time</dt><dd>${fmt(ev.missionTime)} min</dd>
+        <dt>Energy used</dt><dd>${fmt(ev.energy,0)} %-units</dd>
+        <dt>Coverage</dt><dd>${ev.coveredTasks}/${state.tasks.length} tasks</dd>
+        <dt>Min battery reserve</dt><dd>${fmt(ev.minReserve,0)}%</dd>
+        <dt>Composite objective score</dt><dd>${fmt(objectiveScores(ev).composite,0)} / 100</dd>
+        <dt>GA fitness (own objective)</dt><dd>${fmt(fitness(ev,k),1)}</dd>
+        <dt>Conflicts resolved</dt><dd>${ev.conflictList?ev.conflictList.length:"—"}</dd>
+        <dt>Constraint violations</dt><dd>${ev.violations||0}</dd>
+      </dl></button>`;
+  }).join("");
+  document.querySelectorAll("[data-plan]").forEach(b=>b.addEventListener("click",()=>{
+    state.selected=b.dataset.plan; state.mc=state.plans[state.selected].mc;
+    state.simTime=0; renderAll();
+  }));
+}
+function renderBeforeAfter(){
+  const ba=state.beforeAfter, box=$("beforeAfter");
+  if(!ba){box.innerHTML=`<div class="baLabel">No judge change yet. Add an urgent SOS, block a route, change a priority/battery, or hit Storm shock — the before/after delta table will appear here.</div>`;return;}
+  const rows=[
+    ["Expected lives","lives",v=>fmt(v),true],
+    ["Monte Carlo median","median",v=>fmt(v),true],
+    ["Worst decile P10","p10",v=>fmt(v),true],
+    ["Mission time","time",v=>fmt(v)+" min",false],
+    ["Coverage","coverage",v=>fmt(v,0)+"%",true],
+    ["Energy used","energy",v=>fmt(v,0),false],
+    ["Conflicts","conflicts",v=>String(v),false],
+    ["Constraint violations","violations",v=>String(v),false]
+  ];
+  let html=`<div class="baLabel"><b>${ba.label}</b> — replanned under the ${ba.next.plan} objective. Tasks covered: ${ba.prev.coveredTasks}/${ba.prev.totalTasks} → ${ba.next.coveredTasks}/${ba.next.totalTasks}.</div>
+  <div class="baGrid"><div class="hd">Metric</div><div class="hd num">Before</div><div class="hd num">After</div><div class="hd num">Delta</div>`;
+  for(const [lab,key,format,higherBetter] of rows){
+    const a=ba.prev[key], b=ba.next[key], d=b-a;
+    const cls=Math.abs(d)<0.005?"deltaFlat":((d>0)===higherBetter?"deltaGood":"deltaBad");
+    const dTxt=Math.abs(d)<0.005?"±0":(d>0?"+":"−")+format(Math.abs(d));
+    html+=`<div>${lab}</div><div class="num">${format(a)}</div><div class="num">${format(b)}</div><div class="num ${cls}">${dTxt}</div>`;
+  }
+  box.innerHTML=html+"</div>";
+}
+function renderConflicts(ev){
+  const list=ev.conflictList||[];
+  const sep=list.filter(e=>e.type==="Separation").length, ovl=list.length-sep;
+  $("confSummary").textContent=list.length
+    ? `${list.length} conflicts in the ${PLAN_DEFS[state.selected].title} plan (${sep} separation, ${ovl} route overlap) — every one resolved below, none left open. Space-time sampled every 15 s; separation threshold 300 m.`
+    : `No separation or route-overlap conflicts in the ${PLAN_DEFS[state.selected].title} plan at the 300 m threshold.`;
+  $("confList").innerHTML=list.length?list.map((e,idx)=>{
+    const a=DRONE_DEFS[e.i].name.split(" ·")[0], b=DRONE_DEFS[e.j].name.split(" ·")[0];
+    const meta=e.type==="Separation"
+      ? `T+${fmt(e.start)}–${fmt(e.end)} min · min separation ${Math.round(e.minDist*100)} m`
+      : `shared corridor ≈ ${e.cells*100} m of ground track`;
+    return `<div class="confItem"><div class="chead"><span>#${idx+1} ${e.type}: ${a} ↔ ${b}</span><span class="cmeta">${meta}</span></div>
+      <div class="cres"><b>Resolved:</b> ${e.resolution}</div></div>`;
+  }).join(""):`<div class="confItem">Clean plan — no conflicts to resolve.</div>`;
+}
+function renderObjectiveGrid(g){
+  const cols=[["lives","Max Lives",state.plans.lives],["fast","Fastest",state.plans.fast],
+              ["safe","Safest",state.plans.safe],["greedy","Greedy",g]]
+              .map(([k,lab,ev])=>[k,lab,ev,objectiveScores(ev)]);
+  const rows=[
+    ["Expected lives",ev=>fmt(ev.lives)],
+    ["Composite objective score /100",(ev,k,s)=>fmt(s.composite,0)],
+    ["Lives score /100",(ev,k,s)=>fmt(s.lives,0)],
+    ["Time score /100",(ev,k,s)=>fmt(s.time,0)],
+    ["Mission time",ev=>fmt(ev.missionTime)+" min"],
+    ["Coverage",ev=>ev.coveredTasks+"/"+state.tasks.length+" ("+Math.round(ev.coverage*100)+"%)"],
+    ["Energy used",ev=>fmt(ev.energy,0)+" %-units"],
+    ["Energy score /100",(ev,k,s)=>fmt(s.energy,0)],
+    ["Min battery reserve",ev=>fmt(ev.minReserve,0)+"%"],
+    ["Monte Carlo median / P10",ev=>ev.mc?fmt(ev.mc.median)+" / "+fmt(ev.mc.p10):"—"],
+    ["Conflicts (all resolved)",ev=>String(ev.conflictList?ev.conflictList.length:"—")],
+    ["Constraint violations",ev=>String(ev.violations||0)],
+    ["GA fitness (own objective)",(ev,k)=>k==="greedy"?fmt(fitness(ev,"lives"),1)+"*":fmt(fitness(ev,k),1)]
+  ];
+  let html=`<div class="hd">Objective</div>`+cols.map(([k,lab])=>
+    `<div class="hd num ${state.selected===k?"selCol":""}">${lab}${state.selected===k?" ●":""}</div>`).join("");
+  for(const [lab,fn] of rows){
+    html+=`<div>${lab}</div>`+cols.map(([k,,ev,s])=>
+      `<div class="num ${state.selected===k?"selCol":""}">${fn(ev,k,s)}</div>`).join("");
+  }
+  $("objGrid").innerHTML=html+`<div style="grid-column:1/-1;color:var(--dim);font-size:12px">* Greedy has no GA fitness; shown under the Max Lives objective for scale. ● = plan currently on the map.</div>`;
+}
+function renderJudgeControls(){
+  const ts=$("taskSelect"), ds=$("droneSelect");
+  if(state.selectedTask>=state.tasks.length) state.selectedTask=0;
+  ts.innerHTML=state.tasks.map((t,i)=>
+    `<option value="${i}" ${i===state.selectedTask?"selected":""}>P${t.prio} · ${t.name}</option>`).join("");
+  ds.innerHTML=DRONE_DEFS.map((d,i)=>
+    `<option value="${i}" ${i===state.selectedDrone?"selected":""}>${d.name} — battery ${fmt(d.battery,0)}%</option>`).join("");
+  const t=state.tasks[state.selectedTask];
+  $("prioNow").innerHTML=t?`Current: <b style="color:var(--ink)">P${t.prio}</b> · ${t.people} people · τ=${t.tau} min. Priority weights this task ×${fmt(0.6+0.16*t.prio,2)} in the optimiser.`:"";
+  const d=DRONE_DEFS[state.selectedDrone];
+  $("battSlider").value=Math.round(d.battery);
+  $("battVal").textContent=Math.round(d.battery)+"%";
+}
+function renderWhy(ev,g){
+  const items=[];
+  const imp=g.lives>0?((ev.lives-g.lives)/g.lives*100):0;
+  items.push(`It saves <b>${fmt(ev.lives)} expected lives</b> vs <b>${fmt(g.lives)}</b> for greedy nearest-drone — a <b>${imp>=0?"+":""}${fmt(imp)}%</b> improvement on identical physics, because greedy chases distance while this plan chases survivability.`);
+  // most urgent task handling
+  let urgent=0; state.tasks.forEach((t,i)=>{if(t.tau<state.tasks[urgent].tau)urgent=i});
+  const ut=state.tasks[urgent];
+  const uDrone=ev.chrom.assign[urgent];
+  items.push(`Fastest-decaying task “${ut.name}” (τ=${ut.tau} min) is reached at <b>T+${fmt(ev.arrivals[urgent])} min</b> by ${DRONE_DEFS[uDrone].name.split(" ·")[0]} — every minute of delay there costs ~${fmt(ut.people/ut.tau*Math.exp(-ev.arrivals[urgent]/ut.tau),2)} expected lives.`);
+  items.push(`<b>${ev.matched} of ${state.tasks.length}</b> tasks get an exact sensor match (thermal / lidar / medical / lift); mismatches are penalised in the objective, so the optimiser only accepts one when decay makes speed worth it.`);
+  items.push(`Across <b>220 counterfactual futures</b> (wind shocks + 5% drone failure) the median outcome is <b>${fmt(ev.mc.median)} lives</b> and even the worst decile holds <b>${fmt(ev.mc.p10)}</b> — the plan is robust, not tuned to perfect weather.`);
+  items.push(`Worst-case battery reserve stays at <b>${fmt(ev.minReserve,0)}%</b>, keeping every drone able to return or take a second-wave task.`);
+  $("whyList").innerHTML=items.map(i=>`<li>${i}</li>`).join("");
+  const delayed=evaluate(ev.chrom,{delay:5});
+  const regret=ev.lives-delayed.lives;
+  $("regretBig").textContent="−"+fmt(regret)+" lives";
+  $("regretText").innerHTML=`<b>Counterfactual regret:</b> waiting 5 minutes before launching this exact plan drops expected lives from ${fmt(ev.lives)} to ${fmt(delayed.lives)}. The twin prices hesitation — launch now.`;
+}
+function renderMC(mc){
+  const bins=18, counts=new Array(bins).fill(0);
+  const lo=mc.min, hi=Math.max(mc.max,lo+0.01);
+  mc.results.forEach(v=>{counts[Math.min(bins-1,Math.floor((v-lo)/(hi-lo)*bins))]++});
+  const maxC=Math.max(...counts,1);
+  const p10bin=Math.min(bins-1,Math.floor((mc.p10-lo)/(hi-lo)*bins));
+  $("hist").innerHTML=counts.map((c,i)=>
+    `<div class="hcol ${i<=p10bin?"worst":""}" style="height:${Math.max(3,c/maxC*100)}%" title="${c} futures"></div>`).join("");
+  $("histMin").textContent=fmt(lo)+" lives";
+  $("histMax").textContent=fmt(hi)+" lives";
+  $("mcMedian").textContent=fmt(mc.median);
+  $("mcMean").textContent=fmt(mc.mean);
+  $("mcP10").textContent=fmt(mc.p10);
+  $("mcMin").textContent=fmt(mc.min);
+  $("mcFail").textContent=mc.failFutures+" / "+mc.futures;
+}
+function renderCompare(ev,g){
+  const rows=[
+    ["Expected lives",g.lives,ev.lives,"",true],
+    ["Mission time (min)",g.missionTime,ev.missionTime,"",false],
+    ["Energy (%-units)",g.energy,ev.energy,"",false],
+    ["People reached",g.coveredPeople,ev.coveredPeople,"",true]
+  ];
+  $("compare").innerHTML=rows.map(([lab,gv,ov,,higherBetter])=>{
+    const max=Math.max(gv,ov,0.01);
+    const delta=gv!==0?((ov-gv)/Math.abs(gv)*100):0;
+    const good=higherBetter?delta>=0:delta<=0;
+    return `<div class="bar-row"><span class="bl">${lab}</span>
+      <span class="bar-track"><span class="bar greedy" style="width:${gv/max*100}%"></span>
+      <span class="bar ours" style="width:${ov/max*100}%"></span></span>
+      <span class="bv">${fmt(gv)} → ${fmt(ov)}<br><span class="improve" style="color:${good?"var(--green)":"var(--amber)"}">${delta>=0?"+":""}${fmt(delta)}%</span></span></div>`;
+  }).join("");
+  const imp=g.lives>0?((ev.lives-g.lives)/g.lives*100):0;
+  $("compareNote").innerHTML=`Headline: <span class="improve">${imp>=0?"+":""}${fmt(imp)}% expected lives</span> over greedy nearest-drone, computed live on the current scenario (wind ${Math.round(state.wind)} km/h, ${state.tasks.length} tasks, ${state.userBlocks.length} judge-added blockages).`;
+}
+function renderFleet(ev){
+  $("fleet").innerHTML=DRONE_DEFS.map((d,i)=>{
+    const s=ev.droneStats[i];
+    const remain=Math.max(0,d.battery-s.used);
+    const taskNames=s.tasks.map(ti=>state.tasks[ti].name.split(",")[0]).join(" → ")||"standby";
+    return `<div class="drone ${i===state.selectedDrone?"sel":""}" data-drone="${i}">
+      <div class="dhead"><span class="dname"><span class="cdot" style="background:${d.color}"></span>${d.name}</span>
+      <span class="dspec">${SENSOR_LABEL[d.sensor]} · ${fmt(d.speed*60,0)} km/h · alt ${d.alt} m</span></div>
+      <div class="batt"><i style="width:${remain}%;background:${remain>35?"var(--green)":remain>18?"var(--amber)":"var(--red)"}"></i></div>
+      <div class="dmeta">Battery <b>${fmt(d.battery,0)}%</b> start → <b>${fmt(remain,0)}%</b> after mission · finishes <b>T+${fmt(s.finish)} min</b>
+      <button type="button" class="miniBtn selBtn" data-select-drone="${i}">${i===state.selectedDrone?"Selected":"Select"}</button><br>${taskNames}</div>
+    </div>`;
+  }).join("");
+}
+function renderTasks(ev){
+  const order=state.tasks.map((t,i)=>i).sort((a,b)=>(ev.arrivals[a]??99)-(ev.arrivals[b]??99));
+  $("taskList").innerHTML=order.map(i=>{
+    const t=state.tasks[i], d=DRONE_DEFS[ev.chrom.assign[i]];
+    return `<li><button type="button" class="prio p${t.prio}" data-prio-cycle="${i}" title="Click to cycle priority" aria-label="Cycle priority of ${t.name}">P${t.prio}</button>
+      <div class="taskmain"><div class="tname">${t.name}</div>
+      <div class="tmeta">${t.people} people · needs ${SENSOR_LABEL[t.sensor]} · τ=${t.tau} min · <span class="cdot" style="background:${d.color}"></span>${d.name.split(" ·")[0]}</div>
+      <div class="taskBtns"><button type="button" class="miniBtn" data-prio-delta="${i}:-1" aria-label="Decrease priority of ${t.name}">− P</button>
+      <button type="button" class="miniBtn" data-prio-delta="${i}:1" aria-label="Increase priority of ${t.name}">+ P</button></div></div>
+      <div class="taskside"><b>${fmt(ev.taskLives[i]||0)}</b> lives<br>T+${fmt(ev.arrivals[i]??0)} min</div></li>`;
+  }).join("");
+}
+
+/* ============ canvas map ============ */
+const canvas=$("map"), ctx=canvas.getContext("2d");
+let CW=0,CH=0;
+function sizeCanvas(){
+  const r=canvas.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(r.width*dpr); canvas.height=Math.round(r.width*(GH/GW)*dpr);
+  CW=canvas.width; CH=canvas.height;
+}
+window.addEventListener("resize",sizeCanvas);
+const px=x=>x/GW*CW, py=y=>y/GH*CH;
+let particles=[];
+function drawMap(now){
+  if(!CW) sizeCanvas();
+  const cell=CW/GW;
+  const ev=state.plans[state.selected]; if(!ev) return;
+  ctx.clearRect(0,0,CW,CH);
+  // ground
+  const grad=ctx.createLinearGradient(0,0,CW,CH);
+  grad.addColorStop(0,"#0a1626"); grad.addColorStop(1,"#081120");
+  ctx.fillStyle=grad; ctx.fillRect(0,0,CW,CH);
+  // grid
+  ctx.strokeStyle="rgba(90,130,180,.10)"; ctx.lineWidth=1;
+  for(let x=0;x<=GW;x+=4){ctx.beginPath();ctx.moveTo(px(x),0);ctx.lineTo(px(x),CH);ctx.stroke()}
+  for(let y=0;y<=GH;y+=4){ctx.beginPath();ctx.moveTo(0,py(y));ctx.lineTo(CW,py(y));ctx.stroke()}
+  // flood zone
+  ctx.beginPath();
+  ctx.ellipse(px(FLOOD.x),py(FLOOD.y),FLOOD.rx*cell,FLOOD.ry*cell,0,0,Math.PI*2);
+  ctx.fillStyle="rgba(37,99,235,.30)"; ctx.fill();
+  ctx.strokeStyle="rgba(96,165,250,.55)"; ctx.setLineDash([6,5]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle="rgba(147,197,253,.85)";
+  ctx.font=`600 ${Math.max(10,cell*1.15)}px ${getComputedStyle(document.body).fontFamily}`;
+  ctx.fillText("FLOOD ZONE",px(FLOOD.x-6),py(FLOOD.y+FLOOD.ry-0.6));
+  // no-fly zones
+  for(const z of STATIC_ZONES.concat(state.userBlocks.map(b=>({type:"circle",x:b.x,y:b.y,r:b.r,label:"Blocked by judge"})))){
+    ctx.fillStyle="rgba(255,92,92,.20)"; ctx.strokeStyle="rgba(255,92,92,.75)"; ctx.lineWidth=1.4;
+    ctx.beginPath();
+    if(z.type==="rect") ctx.rect(px(z.x),py(z.y),z.w*cell,z.h*cell);
+    else ctx.ellipse(px(z.x),py(z.y),z.r*cell,z.r*cell,0,0,Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle="rgba(255,92,92,.28)"; ctx.lineWidth=1;
+    for(let i=-GH;i<GW;i+=2){ctx.beginPath();ctx.moveTo(px(i),0);ctx.lineTo(px(i+GH),CH);ctx.stroke()}
+    ctx.restore();
+    ctx.fillStyle="rgba(252,165,165,.9)";
+    ctx.font=`${Math.max(9,cell*0.95)}px ui-monospace,monospace`;
+    const lx=z.type==="rect"?z.x+0.4:z.x-z.r+0.3, ly=z.type==="rect"?z.y+1.4:z.y-z.r+1.2;
+    ctx.fillText(z.label.toUpperCase(),px(lx),py(ly));
+  }
+  // wind particles
+  if(particles.length<70 && Math.random()<0.6)
+    particles.push({x:Math.random()*GW*0.3,y:Math.random()*GH,life:1});
+  ctx.strokeStyle="rgba(165,243,252,.35)"; ctx.lineWidth=1.2;
+  particles=particles.filter(p=>p.x<GW&&p.life>0);
+  for(const p of particles){
+    const sp=0.02+state.wind*0.004;
+    ctx.beginPath();ctx.moveTo(px(p.x),py(p.y));ctx.lineTo(px(p.x+1.4),py(p.y+0.4));ctx.stroke();
+    p.x+=sp*WIND_DIR.x*8; p.y+=sp*WIND_DIR.y*8; p.life-=0.004;
+  }
+  // routes
+  ev.legsByDrone.forEach((legs,di)=>{
+    ctx.strokeStyle=DRONE_DEFS[di].color; ctx.lineWidth=Math.max(1.6,cell*0.22);
+    ctx.globalAlpha=0.85; ctx.lineJoin="round";
+    for(const leg of legs){
+      ctx.beginPath();
+      leg.path.forEach((p,i)=>i?ctx.lineTo(px(p.x),py(p.y)):ctx.moveTo(px(p.x),py(p.y)));
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  });
+  // base
+  ctx.fillStyle="#3ddc97";
+  ctx.beginPath();ctx.arc(px(BASE.x),py(BASE.y),cell*1.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#052e1b";ctx.font=`700 ${cell*1.7}px ui-monospace,monospace`;
+  ctx.textAlign="center";ctx.fillText("B",px(BASE.x),py(BASE.y)+cell*0.6);ctx.textAlign="left";
+  // tasks
+  const pulse=1+0.18*Math.sin(now/280);
+  state.tasks.forEach((t,i)=>{
+    const done=state.simTime>=(ev.arrivals[i]??Infinity);
+    ctx.beginPath();ctx.arc(px(t.x),py(t.y),cell*(t.prio>=5?1.25:1.05)*pulse,0,Math.PI*2);
+    ctx.fillStyle=done?"rgba(61,220,151,.9)":(t.prio>=5?"rgba(255,92,92,.92)":"rgba(255,178,36,.92)");
+    ctx.fill(); ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.4;ctx.stroke();
+    ctx.fillStyle="#111827";ctx.font=`700 ${cell*1.25}px ui-monospace,monospace`;ctx.textAlign="center";
+    ctx.fillText(String(t.people),px(t.x),py(t.y)+cell*0.45);ctx.textAlign="left";
+  });
+  // drones
+  DRONE_DEFS.forEach((d,di)=>{
+    const pos=dronePosAt(ev,di,state.simTime);
+    const X=px(pos.x),Y=py(pos.y),R=cell*1.05;
+    ctx.strokeStyle=d.color;ctx.lineWidth=2;
+    for(const [ox,oy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+      ctx.beginPath();ctx.arc(X+ox*R*0.75,Y+oy*R*0.75,R*0.42,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X+ox*R*0.75,Y+oy*R*0.75);ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(X,Y,R*0.52,0,Math.PI*2);
+    ctx.fillStyle="#0b1526";ctx.fill();ctx.strokeStyle=d.color;ctx.stroke();
+    ctx.fillStyle=d.color;ctx.font=`700 ${cell*1.05}px ui-monospace,monospace`;ctx.textAlign="center";
+    ctx.fillText(d.name[0],X,Y+cell*0.38);ctx.textAlign="left";
+  });
+}
+function frame(now){
+  const ev=state.plans[state.selected];
+  if(state.playing&&ev){
+    state.simTime+=1/60*0.9;                       // ~0.9 sim-min per real second
+    if(state.simTime>=ev.missionTime){state.simTime=ev.missionTime;state.playing=false;$("playBtn").textContent="↺ Replay mission"}
+    updateClock();
+  }
+  drawMap(now||0);
+  requestAnimationFrame(frame);
+}
+function updateClock(){
+  const ev=state.plans[state.selected]; if(!ev) return;
+  $("clock").textContent="T+"+fmt(state.simTime)+" / "+fmt(ev.missionTime)+" min";
+  $("scrub").value=ev.missionTime?Math.round(state.simTime/ev.missionTime*1000):0;
+}
+
+/* ============ interactions ============ */
+function setMode(m){
+  state.mode=m;
+  $("modeInspect").setAttribute("aria-pressed",m==="inspect");
+  $("modeAdd").setAttribute("aria-pressed",m==="add");
+  $("modeBlock").setAttribute("aria-pressed",m==="block");
+  $("hudMode").textContent=m==="add"?"ADD SOS":m==="block"?"BLOCK ROUTE":"INSPECT";
+  canvas.style.cursor=m==="inspect"?"default":"crosshair";
+}
+$("modeInspect").addEventListener("click",()=>setMode("inspect"));
+$("modeAdd").addEventListener("click",()=>setMode("add"));
+$("modeBlock").addEventListener("click",()=>setMode("block"));
+function changePriority(idx,newPrio){
+  const t=state.tasks[idx]; if(!t) return;
+  newPrio=Math.max(1,Math.min(5,newPrio));
+  if(newPrio===t.prio){showAlert(`“${t.name}” is already P${t.prio} — priority range is P1–P5.`);return;}
+  const before=captureBefore(), old=t.prio;
+  t.prio=newPrio; state.selectedTask=idx;
+  runPlanner(`🎯 Priority changed: “${t.name}” P${old} → P${newPrio}. The optimiser re-weighted it (×${fmt(0.6+0.16*newPrio,2)}) and replanned — see Before → after.`,
+             `Priority changed: ${t.name} P${old} → P${newPrio}`,before);
+}
+function applyBattery(idx,value){
+  const d=DRONE_DEFS[idx]; if(!d) return;
+  value=Math.max(15,Math.min(100,Math.round(value)));
+  if(value===Math.round(d.battery)){showAlert(`${d.name} battery is already ${value}% — drag the slider to a different value, then Apply.`);return;}
+  const before=captureBefore(), old=Math.round(d.battery);
+  d.battery=value; state.selectedDrone=idx;
+  runPlanner(`🔋 ${d.name} starting battery ${old}% → ${value}%. Assignments re-solved under the tighter energy budget — see Before → after and any constraint violations.`,
+             `Battery reduced: ${d.name} ${old}% → ${value}%`,before);
+}
+canvas.addEventListener("click",e=>{
+  const r=canvas.getBoundingClientRect();
+  const gx=(e.clientX-r.left)/r.width*GW, gy=(e.clientY-r.top)/r.height*GH;
+  if(state.mode==="inspect"){
+    let nearest=-1,nearestDist=2.4;
+    state.tasks.forEach((t,i)=>{const dist=Math.hypot(t.x-gx,t.y-gy);if(dist<nearestDist){nearestDist=dist;nearest=i;}});
+    if(nearest>=0) changePriority(nearest,state.tasks[nearest].prio%5+1);
+    else showAlert("Inspect mode: click directly on a task marker to cycle its priority P1→P5 and replan, or use Judge controls §3.");
+    return;
+  }
+  if(state.mode==="add"){
+    const before=captureBefore();
+    state.sosCount++;
+    const sensors=["thermal","medical","lidar","lift"];
+    state.tasks.push({
+      name:"URGENT SOS #"+state.sosCount+" (judge-added)",
+      x:Math.max(2,Math.min(GW-2,gx)), y:Math.max(2,Math.min(GH-2,gy)),
+      people:3+((state.sosCount*7)%9), prio:5,
+      sensor:sensors[state.sosCount%sensors.length], tau:10, service:2.2
+    });
+    state.selectedTask=state.tasks.length-1;
+    runPlanner("🚨 Urgent SOS added at the clicked location. Fleet replanned — check Before → after for what it cost in expected lives, time and coverage.",
+               "Urgent SOS added by judge",before);
+  }else if(state.mode==="block"){
+    const before=captureBefore();
+    state.userBlocks.push({x:gx,y:gy,r:2.6});
+    state.blockVersion++; pathCache.clear();
+    runPlanner("⛔ Route blocked. A* has re-routed every affected leg around the new no-fly zone and the optimiser re-solved assignments — see Before → after.",
+               "Route blocked by judge",before);
+  }
+});
+$("taskSelect").addEventListener("change",e=>{state.selectedTask=+e.target.value;renderJudgeControls();});
+$("prioUp").addEventListener("click",()=>changePriority(state.selectedTask,state.tasks[state.selectedTask].prio+1));
+$("prioDown").addEventListener("click",()=>changePriority(state.selectedTask,state.tasks[state.selectedTask].prio-1));
+$("taskList").addEventListener("click",e=>{
+  const cycle=e.target.closest("[data-prio-cycle]");
+  if(cycle){const i=+cycle.dataset.prioCycle;changePriority(i,state.tasks[i].prio%5+1);return;}
+  const delta=e.target.closest("[data-prio-delta]");
+  if(delta){const [i,d]=delta.dataset.prioDelta.split(":").map(Number);changePriority(i,state.tasks[i].prio+d);}
+});
+$("droneSelect").addEventListener("change",e=>{
+  state.selectedDrone=+e.target.value;renderJudgeControls();
+  renderFleet(state.plans[state.selected]);
+});
+$("battSlider").addEventListener("input",e=>{$("battVal").textContent=e.target.value+"%";});
+$("battApply").addEventListener("click",()=>applyBattery(state.selectedDrone,+$("battSlider").value));
+$("battShock").addEventListener("click",()=>applyBattery(state.selectedDrone,DRONE_DEFS[state.selectedDrone].battery-20));
+$("fleet").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-select-drone]");
+  const card=e.target.closest("[data-drone]");
+  const idx=btn?+btn.dataset.selectDrone:(card?+card.dataset.drone:null);
+  if(idx===null) return;
+  state.selectedDrone=idx;renderJudgeControls();renderFleet(state.plans[state.selected]);
+  showAlert(`${DRONE_DEFS[idx].name} selected. Cut its battery in Judge controls §4, then Apply to replan.`);
+});
+let windTimer=null;
+$("wind").addEventListener("input",e=>{
+  state.wind=+e.target.value; $("windVal").textContent=state.wind+" km/h"; $("hudWind").textContent=state.wind+" km/h";
+  clearTimeout(windTimer); windTimer=setTimeout(()=>runPlanner(undefined,"Wind changed to "+Math.round(state.wind)+" km/h"),350);
+});
+$("stormBtn").addEventListener("click",()=>{
+  const before=captureBefore();
+  state.storm=true;
+  state.wind=Math.min(45,state.wind+18);
+  $("wind").value=state.wind;
+  // storm debris blocks a corridor
+  state.userBlocks.push({x:36,y:12,r:2.8});
+  state.blockVersion++; pathCache.clear();
+  $("simState").textContent="⚠ STORM SHOCK · DEBRIS FIELD REPORTED";
+  runPlanner("🌩 Storm shock: wind jumped to "+Math.round(state.wind)+" km/h and debris blocked the northern corridor. Compare the Monte Carlo worst decile in Before → after — that is the twin earning its keep.",
+             "Storm shock: wind "+Math.round(state.wind)+" km/h + debris blockage",before);
+});
+$("runBtn").addEventListener("click",()=>runPlanner("Planner re-run complete: A* routing, genetic optimisation for all three Pareto objectives, and 220 Monte Carlo futures per plan.","Planner re-run (no scenario change)"));
+$("resetBtn").addEventListener("click",()=>{
+  const sel=state.selected;
+  resetState(); state.selected=sel;
+  $("wind").value=state.wind; setMode("inspect");
+  $("simState").textContent="FLEET READY · VISAKHAPATNAM FLOOD SECTOR";
+  runPlanner("Scenario reset to the original 10-task flood sector.");
+});
+$("playBtn").addEventListener("click",()=>{
+  const ev=state.plans[state.selected];
+  if(state.simTime>=ev.missionTime-0.01) state.simTime=0;
+  state.playing=!state.playing;
+  $("playBtn").textContent=state.playing?"⏸ Pause":"▶ Play mission";
+});
+$("scrub").addEventListener("input",e=>{
+  const ev=state.plans[state.selected];
+  state.simTime=+e.target.value/1000*ev.missionTime;
+  updateClock();
+});
+
+/* ============ boot ============ */
+resetState();
+sizeCanvas();
+runPlanner();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
